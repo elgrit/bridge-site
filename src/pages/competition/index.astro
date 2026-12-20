@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryList from '../../components/EntryList.astro';
+import { getCompetitionCategories } from '../../lib/competition';
+
+const categories = await getCompetitionCategories();
+const blurb =
+  'Competitive auctions are too numerous to memorize one by one. The goal here is to group situations into categories, each built around sound philosophy, guiding principles and common tactics that make sense most of the time.';
+---
+<BaseLayout title="Agreement in Competition" description={blurb} section="competition">
+  <div class="section-head">
+    <p class="eyebrow">Section</p>
+    <h1>Agreement in Competition</h1>
+    <p>{blurb}</p>
+  </div>
+
+  {categories.length > 1 && (
+    <nav class="category-nav" aria-label="Categories">
+      {categories.map((c, i) => <a href={`#category-${i + 1}`}>{c.name}</a>)}
+    </nav>
+  )}
+
+  {categories.map((c, i) => (
+    <section id={`category-${i + 1}`}>
+      <h2 class="group-title">{c.name}</h2>
+      <EntryList
+        items={c.entries.map((e) => ({
+          href: `/competition/${e.id}/`,
+          title: e.data.title,
+          description: e.data.description,
+        }))}
+      />
+    </section>
+  ))}
+  {categories.length === 0 && <p class="empty">No guides yet.</p>}
+</BaseLayout>

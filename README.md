@@ -1,6 +1,6 @@
 # Ethan's Bridge — personal bridge website
 
-A clean, Markdown-driven website about bridge (the card game): activity and thoughts, bidding systems, technique articles, and partnership agreements. Built with [Astro](https://astro.build), it outputs plain static files and is ready to host for free on **Cloudflare Pages**.
+A clean, Markdown-driven website about bridge (the card game): activity and thoughts, bidding systems, technique articles, and agreements in competition. Built with [Astro](https://astro.build), it outputs plain static files and is ready to host for free on **Cloudflare Pages**.
 
 All content lives in easy-to-edit Markdown files under `src/content/`. The pages that ship with the site are **generic templates**: fill them in with your own systems, hands and agreements.
 
@@ -26,7 +26,7 @@ src/
                      competitive-bidding, conventions, slam-bidding
       system-b/      System B: index.md (overview) + opening-bids, conventions
     articles/      Technique Articles   (declarer play, defense & carding, table judgment)
-    agreements/    Partnership Agreements (partner agreement sheet / convention card checklist)
+    competition/   Agreement in Competition (guidelines and agreements for competitive situations, by category)
   content.config.ts   Collection schemas (frontmatter fields)
   pages/              Routes; one index + one detail page per section
   layouts/            Site header, navigation and footer
@@ -45,7 +45,7 @@ Each Markdown file starts with a **frontmatter** block between `---` lines, foll
 | `src/content/bidding/<system>/index.md` | `/bidding/<system>/` | `title` (system name), `summary`, `partners` (text or list), `order` (order on the Bidding Systems page), `draft` |
 | `src/content/bidding/<system>/<section>.md` | `/bidding/<system>/<section>/` | `title`, `description`, `order` (order within the system), `draft` |
 | `src/content/articles/` | `/articles/<file-name>/` | `title`, `description`, `topic` (groups articles on the index), `date`, `order`, `draft` |
-| `src/content/agreements/` | `/agreements/<file-name>/` | `title`, `description`, `partner`, `updated` (YYYY-MM-DD), `order`, `draft` |
+| `src/content/competition/` | `/competition/<file-name>/` | `title`, `description`, `category` (groups guides on `/competition/`), `order` (order of categories, guides and prev/next), `updated` (YYYY-MM-DD, optional), `draft` |
 
 **To add a post or page:**
 
@@ -111,6 +111,38 @@ File names should be lowercase with hyphens (no spaces).
 - **Hand diagrams:** copy the `<div class="hand-diagram">…</div>` block from `src/content/thoughts/interesting-hand-template.md` and replace the cards. Use `—` for a void. On phones the four hands stack into a 2×2 grid.
 - **Checklists:** `- [ ] item` renders as a checkbox; use `- [x]` for checked.
 - Standard Markdown also works: headings, **bold**, *italics*, lists, links, images, blockquotes (`> note`) and code.
+
+## Agreement in Competition
+
+`src/content/competition/` holds guidelines, principles and agreements for competitive situations. Competitive auctions are too numerous to list one by one, so the guides are grouped into categories, each built around sound philosophy, guiding principles and common tactics.
+
+- **`/competition/`** explains this goal and lists the guides grouped by `category`.
+- **`/competition/<file-name>/`** shows one guide, with breadcrumbs and previous/next links across the section (in `order`).
+
+The starter guides are:
+
+| File | Category | Order |
+| --- | --- | --- |
+| `guiding-principles.md` | Philosophy & Core Principles | 1 |
+| `doubles-in-competition.md` | Doubles & Redoubles | 2 |
+| `when-they-intervene.md` | After Our Opening | 3 |
+| `balancing-and-reopening.md` | Balancing & Reopening | 4 |
+| `high-level-decisions.md` | High-Level Competition | 5 |
+
+Each template is laid out as **Philosophy / Guiding Principle**, **Default Rules**, **Common Situations** (with auction tables) and **Exceptions**.
+
+**To add a guide**, copy an existing file in `src/content/competition/`, rename it (lowercase, hyphens), and set its frontmatter:
+
+```bash
+cp src/content/competition/doubles-in-competition.md src/content/competition/lebensohl-situations.md
+```
+
+- Set `category` to the category it belongs to. Use exactly the same spelling as an existing category to add it there.
+- Set `order` to control where it appears. Categories are listed in the order of their lowest-numbered guide, so a new category gets its own heading automatically; give its first guide an `order` that places it where you want.
+
+**To rename a category**, change `category` in every guide that uses it. **To hide a guide**, set `draft: true`.
+
+Old `/agreements/` URLs redirect to `/competition/` through `public/_redirects`, which Cloudflare Pages reads automatically.
 
 ## Deploying to Cloudflare Pages
 

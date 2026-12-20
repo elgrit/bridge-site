@@ -40,14 +40,14 @@ const articles = defineCollection({
   }),
 });
 
-const agreements = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/agreements' }),
+const competition = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/competition' }),
   schema: z.object({
     ...base,
-    partner: z.string().optional(),
+    category: z.string().default('General'), // groups guides on /competition/, e.g. "Doubles & Redoubles"
+    order: z.number().default(99), // order of categories and of guides within a category, and for prev/next
     updated: z.coerce.date().optional(),
-    order: z.number().default(99),
   }),
 });
 
-export const collections = { thoughts, bidding, articles, agreements };
+export const collections = { thoughts, bidding, articles, competition };

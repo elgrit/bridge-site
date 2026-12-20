@@ -173,3 +173,9 @@ main { padding: 2.5rem 0 4rem; min-height: 60vh; }
 .prev-next-item span { display: block; font-family: var(--sans); font-size: .78rem; font-weight: 400; color: var(--muted); }
 .prev-next-item.next { text-align: right; }
 @media (max-width: 640px) { .prev-next { grid-template-columns: 1fr; } .prev-next-item.next { text-align: left; } }
+
+/* Category jump links on the Agreement in Competition index */
+.category-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; font-family: var(--sans); font-size: .85rem; }
+.category-nav a { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: .1rem .7rem; text-decoration: none; color: var(--ink); background: var(--surface); }
+.category-nav a:hover { border-color: var(--accent); color: var(--accent); }
+.site-nav a { white-space: nowrap; }

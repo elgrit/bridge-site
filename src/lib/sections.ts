@@ -1,6 +1,6 @@
 export const SITE = {
   title: "Ethan's Bridge",
-  tagline: 'Activity, thoughts, bidding systems, technique and partnership agreements.',
+  tagline: 'Activity, thoughts, bidding systems, technique and agreements in competition.',
 };
 
 export const SECTIONS = [
@@ -23,10 +23,10 @@ export const SECTIONS = [
     blurb: 'Declarer play, defense and carding, and table judgment.',
   },
   {
-    key: 'agreements',
-    href: '/agreements/',
-    label: 'Partnership Agreements',
-    blurb: 'Agreement sheets and convention card checklists shared with partners.',
+    key: 'competition',
+    href: '/competition/',
+    label: 'Agreement in Competition',
+    blurb: 'Guidelines, principles and agreements for competitive situations, grouped by category.',
   },
 ] as const;
 

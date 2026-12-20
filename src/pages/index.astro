@@ -9,12 +9,12 @@ const live = <T extends { data: { draft: boolean } }>(xs: T[]) => xs.filter((x) 
 const thoughts = live(await getCollection('thoughts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const bidding = await getBiddingSystems();
 const articles = live(await getCollection('articles'));
-const agreements = live(await getCollection('agreements'));
+const competition = live(await getCollection('competition'));
 const counts: Record<string, number> = {
   thoughts: thoughts.length,
   bidding: bidding.length,
   articles: articles.length,
-  agreements: agreements.length,
+  competition: competition.length,
 };
 const suits = ['♠', '♥', '♦', '♣'];
 const suitClass = ['suit-spade', 'suit-heart', 'suit-diamond', 'suit-club'];
@@ -32,7 +32,7 @@ const suitClass = ['suit-spade', 'suit-heart', 'suit-diamond', 'suit-club'];
         <span class:list={['card-suit', suitClass[i]]} aria-hidden="true">{suits[i]}</span>
         <h2>{s.label}</h2>
         <p>{s.blurb}</p>
-        <span class="count">{counts[s.key]} {s.key === 'bidding' ? (counts[s.key] === 1 ? 'system' : 'systems') : counts[s.key] === 1 ? 'page' : 'pages'}</span>
+        <span class="count">{counts[s.key]} {s.key === 'bidding' ? (counts[s.key] === 1 ? 'system' : 'systems') : s.key === 'competition' ? (counts[s.key] === 1 ? 'guide' : 'guides') : counts[s.key] === 1 ? 'page' : 'pages'}</span>
       </a>
     ))}
   </section>

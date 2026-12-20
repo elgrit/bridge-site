@@ -1,0 +1,2 @@
+/agreements/*  /competition/:splat  301
+/agreements  /competition/  301
