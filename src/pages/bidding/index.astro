@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryList from '../../components/EntryList.astro';
+
+const entries = (await getCollection('bidding')).filter((e) => !e.data.draft);
+---
+<BaseLayout title="Bidding System" description="My bidding methods, written down chapter by chapter. Edit or replace these template pages with your own system." section="bidding">
+  <div class="section-head">
+    <p class="eyebrow">Section</p>
+    <h1>Bidding System</h1>
+    <p>My bidding methods, written down chapter by chapter. Edit or replace these template pages with your own system.</p>
+  </div>
+  <EntryList
+    items={entries
+      .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title))
+      .map((e, i) => ({
+        href: `/bidding/${e.id}/`,
+        title: e.data.title,
+        description: e.data.description,
+        number: i + 1,
+      }))}
+  />
+</BaseLayout>

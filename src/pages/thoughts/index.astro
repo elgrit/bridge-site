@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryList from '../../components/EntryList.astro';
+
+const entries = (await getCollection('thoughts')).filter((e) => !e.data.draft);
+---
+<BaseLayout title="Activity &amp; Thoughts" description="Session and tournament recaps, interesting hands, and reflections from the table." section="thoughts">
+  <div class="section-head">
+    <p class="eyebrow">Section</p>
+    <h1>Activity &amp; Thoughts</h1>
+    <p>Session and tournament recaps, interesting hands, and reflections from the table.</p>
+  </div>
+  <EntryList
+    items={entries
+      .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+      .map((e) => ({
+        href: `/thoughts/${e.id}/`,
+        title: e.data.title,
+        description: e.data.description,
+        date: e.data.date,
+        meta: [e.data.category],
+      }))}
+  />
+</BaseLayout>

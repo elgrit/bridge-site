@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryList from '../../components/EntryList.astro';
+
+const entries = (await getCollection('articles'))
+  .filter((e) => !e.data.draft)
+  .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
+const topics = [...new Set(entries.map((e) => e.data.topic))];
+---
+<BaseLayout title="Technique Articles" description="Declarer play, defense and carding, and table judgment." section="articles">
+  <div class="section-head">
+    <p class="eyebrow">Section</p>
+    <h1>Technique Articles</h1>
+    <p>Declarer play, defense and carding, and table judgment.</p>
+  </div>
+  {topics.map((topic) => (
+    <section>
+      <h2 class="group-title">{topic}</h2>
+      <EntryList
+        items={entries
+          .filter((e) => e.data.topic === topic)
+          .map((e) => ({
+            href: `/articles/${e.id}/`,
+            title: e.data.title,
+            description: e.data.description,
+            date: e.data.date,
+          }))}
+      />
+    </section>
+  ))}
+  {entries.length === 0 && <p class="empty">No articles yet.</p>}
+</BaseLayout>

@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+import { SITE, SECTIONS } from '../lib/sections';
+
+interface Props {
+  title?: string;
+  description?: string;
+  section?: string;
+}
+const { title, description = SITE.tagline, section } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <span class="brand-suits" aria-hidden="true"><span class="suit-spade">♠</span><span class="suit-heart">♥</span><span class="suit-diamond">♦</span><span class="suit-club">♣</span></span>
+          <span>{SITE.title}</span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          {SECTIONS.map((s) => (
+            <a href={s.href} aria-current={section === s.key || path.startsWith(s.href) ? 'page' : undefined}>{s.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span>{SITE.title}</span>
+        <span class="footer-suits" aria-hidden="true"><span class="suit-spade">♠</span> <span class="suit-heart">♥</span> <span class="suit-diamond">♦</span> <span class="suit-club">♣</span></span>
+      </div>
+    </footer>
+  </body>
+</html>

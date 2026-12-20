@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntryList from '../components/EntryList.astro';
+import { SITE, SECTIONS } from '../lib/sections';
+
+const live = <T extends { data: { draft: boolean } }>(xs: T[]) => xs.filter((x) => !x.data.draft);
+const thoughts = live(await getCollection('thoughts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const bidding = live(await getCollection('bidding'));
+const articles = live(await getCollection('articles'));
+const agreements = live(await getCollection('agreements'));
+const counts: Record<string, number> = {
+  thoughts: thoughts.length,
+  bidding: bidding.length,
+  articles: articles.length,
+  agreements: agreements.length,
+};
+const suits = ['♠', '♥', '♦', '♣'];
+const suitClass = ['suit-spade', 'suit-heart', 'suit-diamond', 'suit-club'];
+---
+<BaseLayout>
+  <section class="hero">
+    <p class="eyebrow">Bridge notes</p>
+    <h1>{SITE.title}</h1>
+    <p>{SITE.tagline}</p>
+  </section>
+
+  <section class="cards" aria-label="Sections">
+    {SECTIONS.map((s, i) => (
+      <a class="card" href={s.href}>
+        <span class:list={['card-suit', suitClass[i]]} aria-hidden="true">{suits[i]}</span>
+        <h2>{s.label}</h2>
+        <p>{s.blurb}</p>
+        <span class="count">{counts[s.key]} {counts[s.key] === 1 ? 'page' : 'pages'}</span>
+      </a>
+    ))}
+  </section>
+
+  <section>
+    <h2 class="group-title">Recent activity &amp; thoughts</h2>
+    <EntryList
+      items={thoughts.slice(0, 5).map((t) => ({
+        href: `/thoughts/${t.id}/`,
+        title: t.data.title,
+        description: t.data.description,
+        date: t.data.date,
+        meta: [t.data.category],
+      }))}
+    />
+  </section>
+</BaseLayout>

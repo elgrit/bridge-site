@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Prose from '../../components/Prose.astro';
+import { formatDate } from '../../lib/sections';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('articles')).filter((e) => !e.data.draft);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const meta: (string | undefined)[] = [entry.data.topic, entry.data.date ? formatDate(entry.data.date) : undefined];
+---
+<BaseLayout title={entry.data.title} description={entry.data.description} section="articles">
+  <article class="article">
+    <header class="article-head">
+      <p class="eyebrow">Technique Articles</p>
+      <h1>{entry.data.title}</h1>
+      <div class="article-meta">
+        {meta.filter(Boolean).map((m) => <span>{m}</span>)}
+      </div>
+      {entry.data.description && <p class="item-desc">{entry.data.description}</p>}
+    </header>
+    <Prose>
+      <Content />
+    </Prose>
+    <a class="back" href="/articles/">← Back to Technique Articles</a>
+  </article>
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import { formatDate } from '../lib/sections';
+
+interface Item {
+  href: string;
+  title: string;
+  description?: string;
+  meta?: (string | undefined)[];
+  date?: Date;
+  tags?: string[];
+  number?: number;
+}
+interface Props { items: Item[]; emptyText?: string }
+const { items, emptyText = 'Nothing here yet.' } = Astro.props;
+---
+{items.length === 0 ? (
+  <p class="empty">{emptyText}</p>
+) : (
+  <ul class="list">
+    {items.map((it) => {
+      const meta = [it.date ? formatDate(it.date) : undefined, ...(it.meta ?? [])].filter(Boolean);
+      return (
+        <li>
+          <a href={it.href}>
+            <span class="item-title">{it.number !== undefined ? `${it.number}. ` : ''}{it.title}</span>
+            {meta.length > 0 && <div class="item-meta">{meta.join(' · ')}</div>}
+            {it.description && <p class="item-desc">{it.description}</p>}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+)}
