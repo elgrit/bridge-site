@@ -23,7 +23,10 @@ const bidding = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/bidding' }),
   schema: z.object({
     ...base,
-    order: z.number().default(99), // controls order in the Bidding System menu/list
+    order: z.number().default(99), // sections: order within the system; index.md: order of the system on /bidding/
+    // Fields below are used by a system's index.md:
+    summary: z.string().optional(), // short summary shown on the Bidding Systems index
+    partners: z.union([z.string(), z.array(z.string())]).optional(), // partner(s) this system is played with
   }),
 });
 

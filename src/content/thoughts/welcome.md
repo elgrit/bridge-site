@@ -9,12 +9,12 @@ draft: false
 
 > **Template.** Replace this page with your own introduction, or delete the file.
 
-This site is a home for my bridge activity and thoughts: session recaps, interesting hands, notes on my bidding system, articles on technique, and the agreements I keep with my partners.
+This site is a home for my bridge activity and thoughts: session recaps, interesting hands, notes on my bidding systems, articles on technique, and the agreements I keep with my partners.
 
 ## What you'll find here
 
 - **Activity & Thoughts**: recaps of club games and tournaments, and hands worth a second look.
-- **Bidding System**: my methods, chapter by chapter.
+- **Bidding Systems**: the systems I play with different partners, each on its own subpage.
 - **Technique Articles**: declarer play, defense and carding, and judgment at the table.
 - **Partnership Agreements**: the sheets my partners and I use to stay on the same page.
 

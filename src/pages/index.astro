@@ -3,10 +3,11 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntryList from '../components/EntryList.astro';
 import { SITE, SECTIONS } from '../lib/sections';
+import { getBiddingSystems } from '../lib/bidding';
 
 const live = <T extends { data: { draft: boolean } }>(xs: T[]) => xs.filter((x) => !x.data.draft);
 const thoughts = live(await getCollection('thoughts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const bidding = live(await getCollection('bidding'));
+const bidding = await getBiddingSystems();
 const articles = live(await getCollection('articles'));
 const agreements = live(await getCollection('agreements'));
 const counts: Record<string, number> = {
@@ -31,7 +32,7 @@ const suitClass = ['suit-spade', 'suit-heart', 'suit-diamond', 'suit-club'];
         <span class:list={['card-suit', suitClass[i]]} aria-hidden="true">{suits[i]}</span>
         <h2>{s.label}</h2>
         <p>{s.blurb}</p>
-        <span class="count">{counts[s.key]} {counts[s.key] === 1 ? 'page' : 'pages'}</span>
+        <span class="count">{counts[s.key]} {s.key === 'bidding' ? (counts[s.key] === 1 ? 'system' : 'systems') : counts[s.key] === 1 ? 'page' : 'pages'}</span>
       </a>
     ))}
   </section>

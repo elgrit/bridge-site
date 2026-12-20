@@ -1,0 +1,48 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Prose from '../../../components/Prose.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import EntryList from '../../../components/EntryList.astro';
+import { getBiddingSystems } from '../../../lib/bidding';
+
+export async function getStaticPaths() {
+  const systems = await getBiddingSystems();
+  return systems.map((sys) => ({ params: { system: sys.slug }, props: { sys } }));
+}
+
+const { sys } = Astro.props;
+const Content = sys.overview ? (await render(sys.overview)).Content : null;
+---
+<BaseLayout title={sys.name} description={sys.summary} section="bidding">
+  <article class="article">
+    <Breadcrumbs items={[{ label: 'Bidding Systems', href: '/bidding/' }, { label: sys.name }]} />
+    <header class="article-head">
+      <p class="eyebrow">Bidding System</p>
+      <h1>{sys.name}</h1>
+      <div class="article-meta">
+        {sys.partners && <span class="tag">Partners: {sys.partners}</span>}
+        <span>{sys.sections.length} {sys.sections.length === 1 ? 'section' : 'sections'}</span>
+      </div>
+      {sys.summary && <p class="item-desc">{sys.summary}</p>}
+    </header>
+
+    {Content && (
+      <Prose>
+        <Content />
+      </Prose>
+    )}
+
+    <h2 class="group-title">Sections</h2>
+    <EntryList
+      items={sys.sections.map((s, i) => ({
+        href: s.href,
+        title: s.entry.data.title,
+        description: s.entry.data.description,
+        number: i + 1,
+      }))}
+      emptyText="No sections yet."
+    />
+    <a class="back" href="/bidding/">← All bidding systems</a>
+  </article>
+</BaseLayout>

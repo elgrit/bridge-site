@@ -1,24 +1,37 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import EntryList from '../../components/EntryList.astro';
+import { getBiddingSystems } from '../../lib/bidding';
 
-const entries = (await getCollection('bidding')).filter((e) => !e.data.draft);
+const systems = await getBiddingSystems();
+const blurb = 'The bidding systems I play, each with its own subpage. Pick a system to see its overview and sections.';
 ---
-<BaseLayout title="Bidding System" description="My bidding methods, written down chapter by chapter. Edit or replace these template pages with your own system." section="bidding">
+<BaseLayout title="Bidding Systems" description={blurb} section="bidding">
   <div class="section-head">
     <p class="eyebrow">Section</p>
-    <h1>Bidding System</h1>
-    <p>My bidding methods, written down chapter by chapter. Edit or replace these template pages with your own system.</p>
+    <h1>Bidding Systems</h1>
+    <p>{blurb}</p>
   </div>
-  <EntryList
-    items={entries
-      .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title))
-      .map((e, i) => ({
-        href: `/bidding/${e.id}/`,
-        title: e.data.title,
-        description: e.data.description,
-        number: i + 1,
-      }))}
-  />
+
+  {systems.length === 0 ? (
+    <p class="empty">No bidding systems yet.</p>
+  ) : (
+    <div class="system-grid">
+      {systems.map((sys) => (
+        <article class="system-card">
+          <h2><a href={sys.href}>{sys.name}</a></h2>
+          <div class="system-meta">
+            {sys.partners && <span class="tag">Partners: {sys.partners}</span>}
+            <span>{sys.sections.length} {sys.sections.length === 1 ? 'section' : 'sections'}</span>
+          </div>
+          {sys.summary && <p class="system-summary">{sys.summary}</p>}
+          {sys.sections.length > 0 && (
+            <ul class="quick-links">
+              {sys.sections.map((s) => <li><a href={s.href}>{s.entry.data.title}</a></li>)}
+            </ul>
+          )}
+          <a class="system-open" href={sys.href}>Open {sys.name} →</a>
+        </article>
+      ))}
+    </div>
+  )}
 </BaseLayout>

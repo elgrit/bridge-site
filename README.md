@@ -1,8 +1,8 @@
 # Ethan's Bridge — personal bridge website
 
-A clean, Markdown-driven website about bridge (the card game): activity and thoughts, bidding system, technique articles, and partnership agreements. Built with [Astro](https://astro.build), it outputs plain static files and is ready to host for free on **Cloudflare Pages**.
+A clean, Markdown-driven website about bridge (the card game): activity and thoughts, bidding systems, technique articles, and partnership agreements. Built with [Astro](https://astro.build), it outputs plain static files and is ready to host for free on **Cloudflare Pages**.
 
-All content lives in easy-to-edit Markdown files under `src/content/`. The pages that ship with the site are **generic templates**: fill them in with your own system, hands and agreements.
+All content lives in easy-to-edit Markdown files under `src/content/`. The pages that ship with the site are **generic templates**: fill them in with your own systems, hands and agreements.
 
 ## Local development
 
@@ -21,7 +21,10 @@ npm run preview  # preview the built site locally
 src/
   content/
     thoughts/      Activity & Thoughts  (session recaps, interesting hands, reflections)
-    bidding/       Bidding System       (opening bids, responses & rebids, competitive, conventions, slams)
+    bidding/       Bidding Systems      (one folder per system)
+      system-a/      System A: index.md (overview) + opening-bids, responses-and-rebids,
+                     competitive-bidding, conventions, slam-bidding
+      system-b/      System B: index.md (overview) + opening-bids, conventions
     articles/      Technique Articles   (declarer play, defense & carding, table judgment)
     agreements/    Partnership Agreements (partner agreement sheet / convention card checklist)
   content.config.ts   Collection schemas (frontmatter fields)
@@ -39,7 +42,8 @@ Each Markdown file starts with a **frontmatter** block between `---` lines, foll
 | Folder | URL | Frontmatter fields |
 | --- | --- | --- |
 | `src/content/thoughts/` | `/thoughts/<file-name>/` | `title`, `description`, `date` (YYYY-MM-DD), `category`, `tags` (list), `draft` |
-| `src/content/bidding/` | `/bidding/<file-name>/` | `title`, `description`, `order` (number, controls menu order), `draft` |
+| `src/content/bidding/<system>/index.md` | `/bidding/<system>/` | `title` (system name), `summary`, `partners` (text or list), `order` (order on the Bidding Systems page), `draft` |
+| `src/content/bidding/<system>/<section>.md` | `/bidding/<system>/<section>/` | `title`, `description`, `order` (order within the system), `draft` |
 | `src/content/articles/` | `/articles/<file-name>/` | `title`, `description`, `topic` (groups articles on the index), `date`, `order`, `draft` |
 | `src/content/agreements/` | `/agreements/<file-name>/` | `title`, `description`, `partner`, `updated` (YYYY-MM-DD), `order`, `draft` |
 
@@ -50,6 +54,45 @@ Each Markdown file starts with a **frontmatter** block between `---` lines, foll
 3. Save. In `npm run dev` the page updates immediately. The file name becomes the URL slug.
 
 **To hide a page** without deleting it, set `draft: true` in its frontmatter. **To remove a template**, delete its file.
+
+## Managing multiple bidding systems
+
+Each bidding system is a folder under `src/content/bidding/`. The folder name becomes the URL: `src/content/bidding/two-over-one/` is served at `/bidding/two-over-one/`.
+
+```
+src/content/bidding/
+  system-a/
+    index.md                 overview of the system (name, summary, partners)
+    opening-bids.md
+    responses-and-rebids.md
+    competitive-bidding.md
+    conventions.md
+    slam-bidding.md
+  system-b/
+    index.md
+    opening-bids.md
+    conventions.md
+```
+
+- **`/bidding/`** lists all systems, with each system's name, summary, partners tag, section count and quick links to its sections.
+- **`/bidding/<system>/`** shows the system's `index.md` overview and an ordered list of its sections.
+- **`/bidding/<system>/<section>/`** shows one section, with breadcrumbs (`Bidding Systems / <System> / <Section>`) and previous/next links within that system.
+
+**To add a new bidding system**, copy an existing system folder and rename the copy:
+
+```bash
+cp -R src/content/bidding/system-a src/content/bidding/my-new-system
+```
+
+Then edit `index.md` in the new folder (change `title`, `summary`, `partners` and `order`) and fill in or delete section files. Use lowercase folder names with hyphens and no spaces.
+
+**To add a section** to a system, create a new Markdown file in that system's folder, e.g. `src/content/bidding/system-a/notrump-structure.md`. It appears automatically; set `order` to control where it sits in the list.
+
+**To hide a whole system**, set `draft: true` in its `index.md`. To hide one section, set `draft: true` in that section's file.
+
+**To rename a system**, change `title` in its `index.md` (display name) and/or rename the folder (URL).
+
+Keep every system's files inside its own folder; Markdown files placed directly in `src/content/bidding/` are ignored.
 
 File names should be lowercase with hyphens (no spaces).
 

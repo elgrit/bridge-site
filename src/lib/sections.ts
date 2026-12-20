@@ -1,6 +1,6 @@
 export const SITE = {
   title: "Ethan's Bridge",
-  tagline: 'Activity, thoughts, bidding system, technique and partnership agreements.',
+  tagline: 'Activity, thoughts, bidding systems, technique and partnership agreements.',
 };
 
 export const SECTIONS = [
@@ -13,8 +13,8 @@ export const SECTIONS = [
   {
     key: 'bidding',
     href: '/bidding/',
-    label: 'Bidding System',
-    blurb: 'Opening bids, responses and rebids, competitive bidding, conventions and slam bidding.',
+    label: 'Bidding Systems',
+    blurb: 'One subpage per system: opening bids, responses and rebids, competitive bidding, conventions and slam bidding.',
   },
   {
     key: 'articles',

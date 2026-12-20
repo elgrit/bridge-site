@@ -1,0 +1,58 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Prose from '../../../components/Prose.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { getBiddingSystems } from '../../../lib/bidding';
+
+export async function getStaticPaths() {
+  const systems = await getBiddingSystems();
+  return systems.flatMap((sys) =>
+    sys.sections.map((section, i) => ({
+      params: { system: sys.slug, section: section.slug },
+      props: {
+        sys,
+        section,
+        prev: i > 0 ? sys.sections[i - 1] : null,
+        next: i < sys.sections.length - 1 ? sys.sections[i + 1] : null,
+      },
+    })),
+  );
+}
+
+const { sys, section, prev, next } = Astro.props;
+const entry = section.entry;
+const { Content } = await render(entry);
+---
+<BaseLayout title={`${entry.data.title} · ${sys.name}`} description={entry.data.description} section="bidding">
+  <article class="article">
+    <Breadcrumbs
+      items={[
+        { label: 'Bidding Systems', href: '/bidding/' },
+        { label: sys.name, href: sys.href },
+        { label: entry.data.title },
+      ]}
+    />
+    <header class="article-head">
+      <p class="eyebrow">{sys.name}</p>
+      <h1>{entry.data.title}</h1>
+      {entry.data.description && <p class="item-desc">{entry.data.description}</p>}
+    </header>
+    <Prose>
+      <Content />
+    </Prose>
+
+    <nav class="prev-next" aria-label={`Sections of ${sys.name}`}>
+      <div class="prev-next-item">
+        {prev ? (
+          <a href={prev.href} rel="prev"><span>← Previous</span>{prev.entry.data.title}</a>
+        ) : (
+          <a href={sys.href} rel="prev"><span>← Overview</span>{sys.name}</a>
+        )}
+      </div>
+      <div class="prev-next-item next">
+        {next && <a href={next.href} rel="next"><span>Next →</span>{next.entry.data.title}</a>}
+      </div>
+    </nav>
+  </article>
+</BaseLayout>
