@@ -47,6 +47,8 @@ draft: false
 |  |  | opener raise M3-oM1, 15-17P. else 16P⁺: 2N ♣4, 3♣ 5, 3♦ 6 etc. |
 | 1♠ |  | Nat 1F (delay raise ♥3 - ♣1 15-17P) ⇒ jumps GF. 4SF checkback Inv+ |
 
+<span id="ref-tb-1c"></span>
+
 ### Opener Splinter
 
 Over 1-level major response, high JS (skip levels) are <em>max void ≤ 4 losers</em>, low JS are splinters 4-5 losers (1♣- 1♦- 2♠, 1♦- 1M - 3♣ etc), after which the first step (skip 3M) asks strength in 3 steps: min singleton, min void, max singleton.

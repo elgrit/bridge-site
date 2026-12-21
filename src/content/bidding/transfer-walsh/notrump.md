@@ -8,7 +8,7 @@ draft: false
 
 ## No-trump Open
 
-1N 14⁺-17P: 4M play. SA-Texas 4♣ ♥ 4♦ ♠( <em>OFF at 3♣</em>) . 3M short and 4-oM. 2<strong>N</strong>3♣3♦ invite. 2♠ ♣ or ♦ or both, GF or weak. 2♦2♥ transfer. 2♣ Stayman promise M4.
+<span id="ref-1n-sys"></span> 1N 14⁺-17P: 4M play. SA-Texas 4♣ ♥ 4♦ ♠( <em>OFF at 3♣</em>) . 3M short and 4-oM. 2<strong>N</strong>3♣3♦ invite. 2♠ ♣ or ♦ or both, GF or weak. 2♦2♥ transfer. 2♣ Stayman promise M4.
 
 |   |   |   |
 | --- | --- | --- |
@@ -32,6 +32,8 @@ draft: false
 | 1N | 2♠ | 1 or 2 suit minors, either weak or GF (rebid 3N with xx in both Majors) |
 | 3♣ |  | prefer ♣ ⇒ 3m play. 3M short and over 3N, 4m set trump⇒ 4N Neg |
 | 2<strong>N</strong> |  | ♦/ equal ⇒ 3m play. 3M short and over 3N, 4m set trump ⇒ 4N Neg |
+
+<span id="ref-tb-1N"></span>
 
 ### In Competition
 
@@ -75,3 +77,5 @@ SysOn over conventional double and 2♣. Double takeout (but 1N opener double be
 |  | 3♠ | ♥5⁺ ♠4 ⇒ 3<strong>N</strong> ⇒ 4♦ retrans, 4♥ slam try, 4♠= ♦ semi-Nat (4540/4531) |
 |  | 3♥ | ♠5 ♥4⁺ ⇒ 3<strong>N</strong> ⇒ 4♥ retrans, 4♠ slam try, 4m semi-Nat (5440/5431) |
 |  |  | ⇒ 4m cue for ♠, <em>3♠= ♥3</em> ⇒ 4m cue for ♥. 4M to play |
+
+<span id="ref-tb-2n"></span>

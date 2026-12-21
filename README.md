@@ -23,7 +23,7 @@ src/
     notes/         Notes & Articles     (session recaps, interesting hands, reflections, technique articles)
     bidding/       Bidding Systems      (one folder per system)
       transfer-walsh/  Transfer Walsh with Viking Style Majors (generated from LaTeX, see below)
-      system-b/      System B: index.md (overview) + opening-bids, conventions
+      precision/       Precision (generated from LaTeX, see below)
     competition/   Agreement in Competition (guidelines and agreements for competitive situations, by category)
   content.config.ts   Collection schemas (frontmatter fields)
   pages/              Routes; one index + one detail page per section
@@ -68,22 +68,24 @@ Each Markdown file starts with a **frontmatter** block between `---` lines, foll
 
 Old `/thoughts/` and `/articles/` URLs (and their subpages) redirect to `/notes/` through `public/_redirects`.
 
-## Syncing Transfer Walsh from the LaTeX notes
+## Syncing bidding systems from the LaTeX notes
 
-The **Transfer Walsh with Viking Style Majors** pages are generated from the LaTeX system notes in `~/code/me/bridge/sysnotes/`. Those `.tex` files are the single source of truth: edit them there, then re-run the sync. Do not hand-edit the generated Markdown in `src/content/bidding/transfer-walsh/`, because the next sync overwrites it.
+Two bidding systems are generated from the LaTeX system notes in `~/code/me/bridge/sysnotes/`. Those `.tex` files are the single source of truth: edit them there, then re-run the sync. Do not hand-edit the generated Markdown in `src/content/bidding/transfer-walsh/` or `src/content/bidding/precision/`, because the next sync overwrites it.
 
 ```bash
-# 1. Convert the .tex files and copy the PDF
+# 1. Convert the .tex files and copy any PDFs
 npm run sync-tex
 
-# 2. (optional) Recompile the PDF first with pdflatex, then sync
+# 2. (optional) Recompile the PDFs first with pdflatex, then sync
 npm run sync-tex -- --compile
 
 # 3. Publish
-git add -A && git commit -m "Sync Transfer Walsh notes" && git push
+git add -A && git commit -m "Sync bidding system notes" && git push
 ```
 
-What `npm run sync-tex` does:
+`npm run sync-tex` syncs every system below in one go.
+
+### Transfer Walsh with Viking Style Majors
 
 - Reads `xw_swedish.tex` and follows its `\include{...}` list.
 - Converts each included file to Markdown in `src/content/bidding/transfer-walsh/`:
@@ -98,7 +100,30 @@ What `npm run sync-tex` does:
   | `xw_defense.tex` | `defense.md` | `/bidding/transfer-walsh/defense/` |
 
 - Copies `xws.pdf` (or `xw_swedish.pdf` if `xws.pdf` is missing) to `public/pdfs/transfer-walsh.pdf`. The system page links to it with a **Download PDF** button, controlled by `pdf: "/pdfs/transfer-walsh.pdf"` in `index.md`.
+
+### Precision
+
+- Reads `arrecision.tex`. Its own body (the Summary table and NT ladder) becomes the overview page, and each `\include{...}` file becomes a section in `src/content/bidding/precision/`:
+
+  | LaTeX source | Markdown page | URL |
+  | --- | --- | --- |
+  | `arrecision.tex` (summary) | `index.md` | `/bidding/precision/` |
+  | `arrecision_1C.tex` | `strong-one-club.md` | `/bidding/precision/strong-one-club/` |
+  | `arrecision_1D.tex` | `one-diamond.md` | `/bidding/precision/one-diamond/` |
+  | `arrecision_1M.tex` | `one-major.md` | `/bidding/precision/one-major/` |
+  | `arrecision_1N.tex` | `one-notrump.md` | `/bidding/precision/one-notrump/` |
+  | `arrecision_2N.tex` | `two-notrump.md` | `/bidding/precision/two-notrump/` |
+  | `arrecision_2X.tex` | `other-opens.md` | `/bidding/precision/other-opens/` |
+  | `arrecision_slam.tex` | `slam-methods.md` | `/bidding/precision/slam-methods/` |
+  | `arrecision_def.tex` | `defensive-bidding.md` | `/bidding/precision/defensive-bidding/` |
+
+- If `arrecision.pdf` exists in the notes folder (or `--compile` builds it), it is copied to `public/pdfs/precision.pdf` and the Precision page shows a **Download PDF** button. Without that PDF, no button is shown.
+- Text highlighted in cyan in the LaTeX (`\textcolor{cyan}{...}`) stays highlighted, table captions appear under their tables, and cross-references (`\ref`, `\hyperref`) become links between the Precision pages.
+
+### Both systems
+
 - Suit macros (`\clb`, `\dmd`, `\hrt`, `\spd`), `\nt`, superscripts, arrows, tables, lists, bold/italic and comments are converted automatically. The script warns about any LaTeX command it does not recognize and exits with an error if raw LaTeX is left in the output.
+- The list of systems and the file-to-page mapping live in the `SYSTEMS` array at the top of `scripts/sync-tex.mjs`.
 
 The default source folder is `../bridge/sysnotes`, next to this project. To use another folder:
 
@@ -106,9 +131,9 @@ The default source folder is `../bridge/sysnotes`, next to this project. To use 
 npm run sync-tex -- --source /path/to/sysnotes
 ```
 
-`--compile` runs `pdflatex` twice on `xw_swedish.tex` and copies `xw_swedish.pdf` to `xws.pdf` before syncing. If `pdflatex` is not installed, it is skipped and the existing PDF is used.
+`--compile` runs `pdflatex` twice on each system's main file before syncing (`xw_swedish.pdf` is also copied to `xws.pdf`). If `pdflatex` is not installed, it is skipped and the existing PDFs are used.
 
-Old `/bidding/system-a/` URLs redirect to `/bidding/transfer-walsh/` through `public/_redirects`.
+Old `/bidding/system-a/` URLs redirect to `/bidding/transfer-walsh/`, and old `/bidding/system-b/` URLs redirect to `/bidding/precision/`, through `public/_redirects`.
 
 ## Managing multiple bidding systems
 
@@ -123,10 +148,16 @@ src/content/bidding/
     notrump.md
     other-openings.md
     defense.md
-  system-b/
-    index.md
-    opening-bids.md
-    conventions.md
+  precision/
+    index.md                 overview of the system (summary table)
+    strong-one-club.md
+    one-diamond.md
+    one-major.md
+    one-notrump.md
+    two-notrump.md
+    other-opens.md
+    slam-methods.md
+    defensive-bidding.md
 ```
 
 - **`/bidding/`** lists all systems, with each system's name, summary, partners tag, section count and quick links to its sections.
@@ -136,12 +167,12 @@ src/content/bidding/
 **To add a new bidding system**, copy an existing system folder and rename the copy:
 
 ```bash
-cp -R src/content/bidding/system-b src/content/bidding/my-new-system
+cp -R src/content/bidding/precision src/content/bidding/my-new-system
 ```
 
 Then edit `index.md` in the new folder (change `title`, `summary`, `partners` and `order`) and fill in or delete section files. Use lowercase folder names with hyphens and no spaces.
 
-**To add a section** to a system, create a new Markdown file in that system's folder, e.g. `src/content/bidding/system-b/notrump-structure.md`. It appears automatically; set `order` to control where it sits in the list.
+**To add a section** to a system, create a new Markdown file in that system's folder, e.g. `src/content/bidding/precision/notrump-structure.md`. It appears automatically; set `order` to control where it sits in the list.
 
 **To hide a whole system**, set `draft: true` in its `index.md`. To hide one section, set `draft: true` in that section's file.
 

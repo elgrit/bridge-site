@@ -286,3 +286,13 @@ main { padding: 2.5rem 0 4rem; min-height: 60vh; }
   .bd-summary { border-radius: 12px; }
   .bd-auction-table { min-width: 0; }
 }
+
+/* Highlights carried over from LaTeX \textcolor{cyan}{...} in the Precision notes */
+.prose .tc-cyan { color: #0b7285; }
+.prose .tc-red { color: #c92a2a; }
+.prose .tc-blue { color: #1c5fb8; }
+.prose .tc-green { color: #2b7a3d; }
+.prose .tc-magenta { color: #a61e8c; }
+
+/* Table captions from LaTeX \caption{...} */
+.prose em.caption { display: block; margin: -.9rem 0 1.25rem; color: var(--muted); font-size: .9rem; text-align: left; }

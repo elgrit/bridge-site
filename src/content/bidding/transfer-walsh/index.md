@@ -25,6 +25,8 @@ Strong Notrumps, 2-over-1 GF. Transfer response over 1♣ open (2+ ♣).
 | 3<strong>N</strong> | Solid major 7-8 tricks, maybe with a side Ace |
 | 4<strong>N</strong> | ask specific Ace (⇒ 5♣ none, 5N ♣ Ace, 6♣ 2) |
 
+<span id="ref-tb-open"></span>
+
 ### Keycard asking
 
 4N RKC 14-30-25. Preempts: 4♣ RKC-01122. Exclusion RKC-01122. The next non-trump relay ask trump-Q/side-K. New suit bypassing asks 3rd round control.
@@ -33,7 +35,7 @@ Strong Notrumps, 2-over-1 GF. Transfer response over 1♣ open (2+ ♣).
 
 <strong>if intervened.</strong> pass <em>even(0/2/4)</em>, double <em>odd(1/3/5)</em>, the rest <em>same as no intervention</em>.
 
-<strong>override negative 4N.</strong> If a 4X bid is <em>the first to suggest a slam strain</em>, cuebids accept before 4N RKC. An immediate 4N rejects, partner may pass, sign off at 5-level, or <em>override and <em>answer</em> RKC-1430 (steps excluding the trump suit)</em>.
+<strong><span id="ref-override-4N"></span> override negative 4N.</strong> If a 4X bid is <em>the first to suggest a slam strain</em>, cuebids accept before 4N RKC. An immediate 4N rejects, partner may pass, sign off at 5-level, or <em>override and <em>answer</em> RKC-1430 (steps excluding the trump suit)</em>.
 
 ### Doubles
 

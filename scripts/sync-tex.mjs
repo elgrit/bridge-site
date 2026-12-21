@@ -1,6 +1,9 @@
 #!/usr/bin/env node
-// Sync Ethan's LaTeX system notes (xw_swedish.tex + \include files) into Markdown
-// subpages under src/content/bidding/transfer-walsh/, and copy the PDF.
+// Sync Ethan's LaTeX system notes into Markdown subpages under src/content/bidding/,
+// and copy each system's PDF when one exists.
+//
+//   transfer-walsh  <- xw_swedish.tex + its \include files
+//   precision       <- arrecision.tex (summary) + its \include files
 //
 //   npm run sync-tex                          # source: ../bridge/sysnotes
 //   npm run sync-tex -- --source <path>       # different source folder
@@ -29,21 +32,50 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
-const MAIN = 'xw_swedish.tex';
-const SYSTEM_SLUG = 'transfer-walsh';
-const SYSTEM_TITLE = 'Transfer Walsh with Viking Style Majors';
-const PDF_URL = '/pdfs/transfer-walsh.pdf';
-const OUT_DIR = path.join(ROOT, 'src/content/bidding', SYSTEM_SLUG);
-const PDF_OUT = path.join(ROOT, 'public/pdfs/transfer-walsh.pdf');
-
-const FILE_MAP = {
-  xw_swedish_summary: { out: 'index.md', order: 1 },
-  xw_minor: { out: 'minor-openings.md', title: 'Minor Openings', order: 1 },
-  major_swedish: { out: 'major-openings.md', title: 'Major Openings', order: 2 },
-  notrump_swedish: { out: 'notrump.md', title: 'Notrump Openings', order: 3 },
-  other_swedish: { out: 'other-openings.md', title: 'Other Openings', order: 4 },
-  xw_defense: { out: 'defense.md', title: 'Defense: Leads, Carding & Defensive Bidding', order: 5 },
-};
+// Systems to sync. Each main .tex is read for its \include/\input list.
+// indexFrom: 'include' = the include mapped to index.md becomes the overview;
+//            'main'    = the body of the main file itself (before/around the includes) becomes the overview.
+const SYSTEMS = [
+  {
+    slug: 'transfer-walsh',
+    main: 'xw_swedish.tex',
+    title: 'Transfer Walsh with Viking Style Majors',
+    summary: 'Strong notrumps and 2-over-1 game force, with transfer responses over the 1\u2663 opening. Overview of opening bids, keycard asking, doubles and cuebids.',
+    order: 1,
+    indexFrom: 'include',
+    pdfNames: ['xws.pdf', 'xw_swedish.pdf'],
+    compiledPdf: 'xw_swedish.pdf',
+    copyCompiledTo: 'xws.pdf',
+    files: {
+      xw_swedish_summary: { out: 'index.md', order: 1 },
+      xw_minor: { out: 'minor-openings.md', title: 'Minor Openings', order: 1 },
+      major_swedish: { out: 'major-openings.md', title: 'Major Openings', order: 2 },
+      notrump_swedish: { out: 'notrump.md', title: 'Notrump Openings', order: 3 },
+      other_swedish: { out: 'other-openings.md', title: 'Other Openings', order: 4 },
+      xw_defense: { out: 'defense.md', title: 'Defense: Leads, Carding & Defensive Bidding', order: 5 },
+    },
+  },
+  {
+    slug: 'precision',
+    main: 'arrecision.tex',
+    title: 'Precision',
+    summary: 'Precision system notes: strong 1\u2663, 1\u2666, major, notrump and weak openings, slam methods and defensive bidding.',
+    order: 2,
+    indexFrom: 'main',
+    pdfNames: ['arrecision.pdf'],
+    compiledPdf: 'arrecision.pdf',
+    files: {
+      arrecision_1C: { out: 'strong-one-club.md', title: 'Strong One Club', order: 1 },
+      arrecision_1D: { out: 'one-diamond.md', title: 'One Diamond', order: 2 },
+      arrecision_1M: { out: 'one-major.md', title: 'One Major', order: 3 },
+      arrecision_1N: { out: 'one-notrump.md', title: 'One Notrump', order: 4 },
+      arrecision_2N: { out: 'two-notrump.md', title: 'Two Notrump', order: 5 },
+      arrecision_2X: { out: 'other-opens.md', title: 'Other Opens', order: 6 },
+      arrecision_slam: { out: 'slam-methods.md', title: 'Slam Methods', order: 7 },
+      arrecision_def: { out: 'defensive-bidding.md', title: 'Defensive Bidding', order: 8 },
+    },
+  },
+];
 
 const warnings = [];
 const warn = (m) => { warnings.push(m); };
@@ -84,7 +116,7 @@ function skipSpaces(s, i) {
   return i;
 }
 
-const SUP = { '+': '\u207A', '-': '\u207B', '\u2212': '\u207B', '=': '\u207C', '(': '\u207D', ')': '\u207E' };
+const SUP = { '*': '\u2217', '+': '\u207A', '-': '\u207B', '\u2212': '\u207B', '=': '\u207C', '(': '\u207D', ')': '\u207E' };
 const SUPDIG = '\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079';
 
 function superscript(inner) {
@@ -104,6 +136,18 @@ function mathToText(m) {
   t = t.replace(/\\ /g, ' ');
   if (/\\[a-zA-Z]+/.test(t)) warn('unknown math: $' + m + '$');
   return t;
+}
+
+// Cross-references within a system: label -> { href, text }
+let REFS = {};
+function anchorId(label) {
+  return 'ref-' + label.trim().replace(/[^A-Za-z0-9_-]+/g, '-');
+}
+function refLink(label, text) {
+  const t = REFS[label];
+  const shown = (text ?? '').trim() || t?.text || label;
+  if (!t) { warn('unresolved reference: ' + label); return shown; }
+  return '[' + shown + '](' + t.href + '#' + anchorId(label) + ')';
 }
 
 function inline(s) {
@@ -169,7 +213,13 @@ function inline(s) {
           i = k;
           continue;
         }
-        case 'label': case 'vspace': case 'hspace': case 'index': {
+        case 'label': {
+          const [g, k] = readGroup(s, skipSpaces(s, j));
+          out += '<span id="' + anchorId(g ?? '') + '"></span>';
+          i = k;
+          continue;
+        }
+        case 'vspace': case 'hspace': case 'index': {
           j = skipSpaces(s, j);
           if (s[j] === '[') j = s.indexOf(']', j) + 1;
           const [, k] = readGroup(s, j);
@@ -189,6 +239,63 @@ function inline(s) {
           i = k;
           continue;
         }
+        case 'newline': out += '<br>'; i = j; continue;
+        case 'textbullet': out += '\u2022'; i = j; continue;
+        case 'bf': case 'textbf': {
+          let k0 = skipSpaces(s, j);
+          if (s[k0] === '{') {
+            const [g, k] = readGroup(s, k0);
+            out += '<strong>' + inline(g ?? '').trim() + '</strong>';
+            i = k;
+          } else { i = j; }
+          continue;
+        }
+        case 'it': case 'em': {
+          let k0 = skipSpaces(s, j);
+          if (s[k0] === '{') {
+            const [g, k] = readGroup(s, k0);
+            out += '<em>' + inline(g ?? '').trim() + '</em>';
+            i = k;
+          } else { i = j; }
+          continue;
+        }
+        case 'textcolor': case 'color': {
+          j = skipSpaces(s, j);
+          if (s[j] === '[') j = s.indexOf(']', j) + 1;
+          const [col, k1] = readGroup(s, skipSpaces(s, j));
+          if (cmd === 'color') { i = k1; continue; }
+          const [g, k2] = readGroup(s, skipSpaces(s, k1));
+          const inner = inline(g ?? '');
+          const cls = 'tc-' + String(col ?? '').replace(/[^a-zA-Z]/g, '').toLowerCase();
+          out += inner.trim() ? '<span class="' + cls + '">' + inner + '</span>' : inner;
+          i = k2;
+          continue;
+        }
+        case 'hyperref': {
+          j = skipSpaces(s, j);
+          let label = null;
+          if (s[j] === '[') { const e = s.indexOf(']', j); label = s.slice(j + 1, e).trim(); j = e + 1; }
+          const [g, k] = readGroup(s, skipSpaces(s, j));
+          const text = inline(g ?? '');
+          out += label ? refLink(label, text) : text;
+          i = k;
+          continue;
+        }
+        case 'ref': case 'autoref': case 'pageref': {
+          const [g, k] = readGroup(s, skipSpaces(s, j));
+          out += refLink((g ?? '').trim(), null);
+          i = k;
+          continue;
+        }
+        case 'caption': {
+          const [g, k] = readGroup(s, skipSpaces(s, j));
+          const text = tidy(inline(g ?? ''));
+          if (text) out += '\n\n<em class="caption">' + text + '</em>\n\n';
+          i = k;
+          continue;
+        }
+        case 'maketitle': case 'tableofcontents': case 'printindex':
+          i = j; continue;
         case 'newpage': case 'clearpage': case 'noindent': case 'centering': case 'hfill': case 'par':
         case 'smallskip': case 'medskip': case 'bigskip': case 'protect':
           i = j; continue;
@@ -230,7 +337,8 @@ function inline(s) {
     i++;
   }
   out = out.replace(/``/g, '\u201C').replace(/''/g, '\u201D');
-  out = out.replace(/"/g, '\u201D');
+  // straight double quotes -> curly, but never inside generated HTML tags/attributes
+  out = out.split(/(<[^>]*>)/).map((part) => (part.startsWith('<') ? part : part.replace(/"/g, '\u201D'))).join('');
   return out;
 }
 
@@ -355,7 +463,15 @@ function convertBlocks(s) {
 function convertList(body, ordered) {
   const parts = body.split(/\\item\b/);
   const items = parts.slice(1).map((p) => {
-    let t = p.replace(/^\s*\[[^\]]*\]/, '');
+    let t = p;
+    const lead = t.match(/^\s*\[/);
+    if (lead) {
+      let depth = 0;
+      for (let q = lead[0].length - 1; q < t.length; q++) {
+        if (t[q] === '[') depth++;
+        else if (t[q] === ']') { depth--; if (depth === 0) { t = t.slice(q + 1); break; } }
+      }
+    }
     t = convertBlocks(t).trim().replace(/\s*\n\s*/g, ' ');
     return t;
   });
@@ -430,112 +546,179 @@ function firstSubsectionTitle(tex) {
   return m ? tidy(inline(m[1])) : null;
 }
 
-function main() {
-  if (!fs.existsSync(source)) {
-    console.error('Source folder not found: ' + source + '\nUse --source <dir> to point at the folder containing ' + MAIN + '.');
-    process.exit(1);
-  }
-  const mainPath = path.join(source, MAIN);
-  if (!fs.existsSync(mainPath)) {
-    console.error('Not found: ' + mainPath);
-    process.exit(1);
-  }
-
-  if (compile) {
-    const probe = spawnSync('pdflatex', ['--version'], { encoding: 'utf8' });
-    if (probe.error) {
-      console.warn('pdflatex not found; skipping --compile and using the existing PDF.');
-    } else {
-      console.log('Compiling ' + MAIN + ' with pdflatex\u2026');
-      for (let pass = 1; pass <= 2; pass++) {
-        const r = spawnSync('pdflatex', ['-interaction=nonstopmode', '-halt-on-error', MAIN], { cwd: source, encoding: 'utf8' });
-        if (r.status !== 0) {
-          console.error(r.stdout?.split('\n').slice(-30).join('\n'));
-          console.error('pdflatex failed (pass ' + pass + ').');
-          process.exit(1);
-        }
-      }
-      const built = path.join(source, 'xw_swedish.pdf');
-      if (fs.existsSync(built)) {
-        fs.copyFileSync(built, path.join(source, 'xws.pdf'));
-        console.log('Copied xw_swedish.pdf -> xws.pdf');
-      }
+function compileSystem(sys) {
+  console.log('Compiling ' + sys.main + ' with pdflatex\u2026');
+  for (let pass = 1; pass <= 2; pass++) {
+    const r = spawnSync('pdflatex', ['-interaction=nonstopmode', '-halt-on-error', sys.main], { cwd: source, encoding: 'utf8' });
+    if (r.status !== 0) {
+      console.error(r.stdout?.split('\n').slice(-30).join('\n'));
+      console.error('pdflatex failed on ' + sys.main + ' (pass ' + pass + ').');
+      process.exit(1);
     }
   }
+  if (sys.copyCompiledTo) {
+    const built = path.join(source, sys.compiledPdf);
+    if (fs.existsSync(built)) {
+      fs.copyFileSync(built, path.join(source, sys.copyCompiledTo));
+      console.log('Copied ' + sys.compiledPdf + ' -> ' + sys.copyCompiledTo);
+    }
+  }
+}
 
-  const mainTex = stripComments(fs.readFileSync(mainPath, 'utf8'));
+/** Body of a main file with its \include/\input lines removed (used when the main file holds the overview). */
+function mainBodyWithoutIncludes(tex) {
+  return tex.replace(/^[ \t]*\\(?:include|input)\{[^}]+\}.*$/gm, '');
+}
+
+function pageHref(sys, out) {
+  return out === 'index.md' ? '/bidding/' + sys.slug + '/' : '/bidding/' + sys.slug + '/' + out.replace(/\.md$/, '') + '/';
+}
+
+/** Map every \label in the system to the page that contains it and a readable name (nearest caption or heading). */
+function collectRefs(sys, pages) {
+  REFS = {};
+  for (const pg of pages) {
+    const tex = stripComments(pg.tex);
+    const marks = [];
+    for (const m of tex.matchAll(/\\caption\{((?:[^{}]|\{[^{}]*\})*)\}/g)) marks.push({ i: m.index, text: m[1] });
+    for (const m of tex.matchAll(/\\(?:section|subsection|subsubsection|paragraph)\*?\{((?:[^{}]|\{[^{}]*\})*)\}/g)) marks.push({ i: m.index, text: m[1] });
+    marks.sort((a, b) => a.i - b.i);
+    for (const m of tex.matchAll(/\\label\{([^}]+)\}/g)) {
+      const label = m[1].trim();
+      let best = null;
+      for (const mk of marks) {
+        if (mk.i < m.index + 200 && (!best || Math.abs(mk.i - m.index) < Math.abs(best.i - m.index))) best = mk;
+      }
+      // prefer a caption that follows closely (labels of tables come right after \caption or before it)
+      const capAfter = marks.find((mk) => mk.i >= m.index - 200 && mk.i <= m.index + 200 && /^/.test(mk.text));
+      void capAfter;
+      const text = best ? tidy(inline(best.text)).replace(/[:\s]+$/, '') : pg.title;
+      REFS[label] = { href: pg.href, text };
+    }
+  }
+}
+
+function syncSystem(sys, pdflatexAvailable) {
+  const mainPath = path.join(source, sys.main);
+  if (!fs.existsSync(mainPath)) {
+    console.warn('Skipping ' + sys.slug + ': ' + sys.main + ' not found in ' + source);
+    return 0;
+  }
+  if (compile && pdflatexAvailable) compileSystem(sys);
+
+  const mainRaw = fs.readFileSync(mainPath, 'utf8');
+  const mainTex = stripComments(mainRaw);
   const includes = [...mainTex.matchAll(/\\(?:include|input)\{([^}]+)\}/g)].map((m) => m[1].replace(/\.tex$/, ''));
   if (!includes.length) {
-    console.error('No \\include{...} found in ' + MAIN);
+    console.error('No \\include{...} found in ' + sys.main);
     process.exit(1);
   }
 
-  console.log('Syncing from ' + source);
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  const written = new Set();
+  const outDir = path.join(ROOT, 'src/content/bidding', sys.slug);
+  const pdfOut = path.join(ROOT, 'public/pdfs', sys.slug + '.pdf');
+  const pdfUrl = '/pdfs/' + sys.slug + '.pdf';
+
+  // pages: overview + one per include
+  const pages = [];
   let orderFallback = 10;
+  if (sys.indexFrom === 'main') {
+    pages.push({ name: sys.main.replace(/\.tex$/, ''), tex: mainBodyWithoutIncludes(mainRaw), out: 'index.md', order: sys.order, isIndex: true });
+  }
   for (const name of includes) {
     const texPath = path.join(source, name + '.tex');
     if (!fs.existsSync(texPath)) { warn('missing include: ' + texPath); continue; }
-    const tex = fs.readFileSync(texPath, 'utf8');
-    const map = FILE_MAP[name] ?? { out: name.replace(/_/g, '-') + '.md', order: orderFallback++ };
-    const isIndex = map.out === 'index.md';
-    const body = latexToMarkdown(tex);
-    let fm;
-    if (isIndex) {
-      const summary = 'Strong notrumps and 2-over-1 game force, with transfer responses over the 1\u2663 opening. Overview of opening bids, keycard asking, doubles and cuebids.';
-      fm = [
-        '---',
-        'title: ' + JSON.stringify(SYSTEM_TITLE),
-        'summary: ' + JSON.stringify(summary),
-        'order: ' + map.order,
-        'pdf: ' + JSON.stringify(PDF_URL),
-        'draft: false',
-        '---',
-      ];
+    const map = sys.files[name] ?? { out: name.replace(/_/g, '-') + '.md', order: orderFallback++ };
+    if (sys.indexFrom !== 'main' && map.out === 'index.md') {
+      pages.push({ name, tex: fs.readFileSync(texPath, 'utf8'), out: 'index.md', order: sys.order, isIndex: true });
     } else {
-      const title = map.title ?? firstSubsectionTitle(tex) ?? name;
-      fm = ['---', 'title: ' + JSON.stringify(title), 'order: ' + map.order, 'draft: false', '---'];
+      pages.push({ name, tex: fs.readFileSync(texPath, 'utf8'), out: map.out, order: map.order, title: map.title, isIndex: false });
     }
-    const content = fm.join('\n') + '\n\n' + '<!-- Generated by npm run sync-tex from ' + name + '.tex. Edit the .tex source, then re-run the sync. -->\n\n' + body;
-    fs.writeFileSync(path.join(OUT_DIR, map.out), content);
-    written.add(map.out);
-    console.log('  ' + name + '.tex -> src/content/bidding/' + SYSTEM_SLUG + '/' + map.out);
   }
-  for (const f of fs.readdirSync(OUT_DIR)) {
+  for (const pg of pages) {
+    pg.href = pageHref(sys, pg.out);
+    if (!pg.title) pg.title = pg.isIndex ? sys.title : (firstSectionTitle(pg.tex) ?? pg.name);
+  }
+  collectRefs(sys, pages);
+
+  // PDF
+  const pdfSrc = sys.pdfNames.map((f) => path.join(source, f)).find((pth) => fs.existsSync(pth));
+  if (pdfSrc) {
+    fs.mkdirSync(path.dirname(pdfOut), { recursive: true });
+    fs.copyFileSync(pdfSrc, pdfOut);
+  }
+  const hasPdf = !!pdfSrc || fs.existsSync(pdfOut);
+
+  console.log('\n[' + sys.slug + '] from ' + sys.main);
+  fs.mkdirSync(outDir, { recursive: true });
+  const written = new Set();
+  let leftovers = 0;
+  for (const pg of pages) {
+    let body = latexToMarkdown(pg.tex);
+    // Drop a leading heading that just repeats the page title (e.g. \section{Strong One Club}).
+    if (!pg.isIndex) {
+      const h = body.match(/^## (.+)\n/);
+      if (h && h[1].replace(/<[^>]+>/g, '').trim().toLowerCase() === pg.title.toLowerCase()) body = body.slice(h[0].length).replace(/^\n+/, '');
+    }
+    let fm;
+    if (pg.isIndex) {
+      fm = ['---', 'title: ' + JSON.stringify(sys.title), 'summary: ' + JSON.stringify(sys.summary), 'order: ' + sys.order];
+      if (hasPdf) fm.push('pdf: ' + JSON.stringify(pdfUrl));
+      fm.push('draft: false', '---');
+    } else {
+      fm = ['---', 'title: ' + JSON.stringify(pg.title), 'order: ' + pg.order, 'draft: false', '---'];
+    }
+    const content = fm.join('\n') + '\n\n' + '<!-- Generated by npm run sync-tex from ' + pg.name + '.tex. Edit the .tex source, then re-run the sync. -->\n\n' + body;
+    fs.writeFileSync(path.join(outDir, pg.out), content);
+    written.add(pg.out);
+    console.log('  ' + pg.name + '.tex -> src/content/bidding/' + sys.slug + '/' + pg.out);
+  }
+  for (const f of fs.readdirSync(outDir)) {
     if (f.endsWith('.md') && !written.has(f)) {
-      const c = fs.readFileSync(path.join(OUT_DIR, f), 'utf8');
+      const c = fs.readFileSync(path.join(outDir, f), 'utf8');
       if (c.includes('Generated by npm run sync-tex')) {
-        fs.unlinkSync(path.join(OUT_DIR, f));
+        fs.unlinkSync(path.join(outDir, f));
         console.log('  removed stale ' + f);
       }
     }
   }
+  if (pdfSrc) console.log('  ' + path.basename(pdfSrc) + ' -> public/pdfs/' + sys.slug + '.pdf');
+  else console.log('  no PDF (' + sys.pdfNames.join(' / ') + ') found; ' + (hasPdf ? 'keeping existing public/pdfs/' + sys.slug + '.pdf' : 'no PDF download link'));
 
-  const pdfSrc = ['xws.pdf', 'xw_swedish.pdf'].map((f) => path.join(source, f)).find((p) => fs.existsSync(p));
-  if (pdfSrc) {
-    fs.mkdirSync(path.dirname(PDF_OUT), { recursive: true });
-    fs.copyFileSync(pdfSrc, PDF_OUT);
-    console.log('  ' + path.basename(pdfSrc) + ' -> public/pdfs/transfer-walsh.pdf');
-  } else {
-    warn('no xws.pdf or xw_swedish.pdf found in ' + source);
-  }
-
-  let leftovers = 0;
   for (const f of written) {
-    const c = fs.readFileSync(path.join(OUT_DIR, f), 'utf8');
+    const c = fs.readFileSync(path.join(outDir, f), 'utf8');
     const hits = c.match(/\\[a-zA-Z]+|\\[^a-zA-Z\s|]|\$/g);
     if (hits) {
       leftovers += hits.length;
-      console.warn('  leftover LaTeX in ' + f + ': ' + [...new Set(hits)].join(' '));
+      console.warn('  leftover LaTeX in ' + sys.slug + '/' + f + ': ' + [...new Set(hits)].join(' '));
     }
   }
+  return leftovers;
+}
+
+function firstSectionTitle(tex) {
+  const m = stripComments(tex).match(/\\(?:section|subsection)\*?\{((?:[^{}]|\{[^{}]*\})*)\}/);
+  return m ? tidy(inline(m[1].replace(/\\centering/, ''))) : null;
+}
+
+function main() {
+  if (!fs.existsSync(source)) {
+    console.error('Source folder not found: ' + source + '\nUse --source <dir> to point at the folder containing the .tex files.');
+    process.exit(1);
+  }
+  let pdflatexAvailable = false;
+  if (compile) {
+    pdflatexAvailable = !spawnSync('pdflatex', ['--version'], { encoding: 'utf8' }).error;
+    if (!pdflatexAvailable) console.warn('pdflatex not found; skipping --compile and using the existing PDFs.');
+  }
+  console.log('Syncing from ' + source);
+  let leftovers = 0;
+  for (const sys of SYSTEMS) leftovers += syncSystem(sys, pdflatexAvailable);
 
   if (warnings.length) {
     console.warn('Warnings:');
     for (const w of [...new Set(warnings)]) console.warn('  - ' + w);
   }
-  console.log(leftovers ? 'Done with ' + leftovers + ' leftover LaTeX token(s).' : 'Done. No leftover LaTeX commands.');
+  console.log(leftovers ? '\nDone with ' + leftovers + ' leftover LaTeX token(s).' : '\nDone. No leftover LaTeX commands.');
   if (leftovers) process.exitCode = 2;
 }
 

@@ -6,3 +6,5 @@
 /articles  /notes/  301
 /bidding/system-a/* /bidding/transfer-walsh/ 301
 /bidding/system-a /bidding/transfer-walsh/ 301
+/bidding/system-b/* /bidding/precision/ 301
+/bidding/system-b /bidding/precision/ 301
