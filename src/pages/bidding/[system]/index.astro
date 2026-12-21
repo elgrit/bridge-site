@@ -26,6 +26,11 @@ const Content = sys.overview ? (await render(sys.overview)).Content : null;
       </div>
       {sys.summary && <p class="item-desc">{sys.summary}</p>}
     </header>
+    {sys.pdf && (
+      <p class="pdf-download">
+        <a class="button" href={sys.pdf} download>Download PDF</a>
+      </p>
+    )}
 
     {Content && (
       <Prose>

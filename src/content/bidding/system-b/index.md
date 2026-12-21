@@ -6,7 +6,7 @@ order: 2
 draft: false
 ---
 
-> **Template.** A second system, kept separate from System A. Rename it, edit or delete its sections, or delete the whole folder if you don't need it.
+> **Template.** Rename it, edit or delete its sections, or delete the whole folder if you don't need it.
 
 ## Overview
 

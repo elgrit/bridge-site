@@ -63,6 +63,14 @@ function rehypeAuctionTables() {
         n.properties = n.properties ?? {};
         const cls = n.properties.className ?? [];
         n.properties.className = [...(Array.isArray(cls) ? cls : [cls]), 'auction'];
+      } else {
+        // System-notes tables imported from LaTeX have a blank header row.
+        const headerCells = (row?.children ?? []).filter((c) => c.type === 'element');
+        if (headerCells.length && headerCells.every((c) => text(c).trim() === '')) {
+          n.properties = n.properties ?? {};
+          const cls = n.properties.className ?? [];
+          n.properties.className = [...(Array.isArray(cls) ? cls : [cls]), 'system-table'];
+        }
       }
     }
     for (const c of n?.children ?? []) walk(c);

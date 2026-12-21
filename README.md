@@ -2,7 +2,7 @@
 
 A clean, Markdown-driven website about bridge (the card game): notes and articles, bidding systems, and agreements in competition. Built with [Astro](https://astro.build), it outputs plain static files and is ready to host for free on **Cloudflare Pages**.
 
-All content lives in easy-to-edit Markdown files under `src/content/`. The pages that ship with the site are **generic templates**: fill them in with your own systems, hands and agreements.
+All content lives in easy-to-edit Markdown files under `src/content/`. Most pages that ship with the site are **generic templates**: fill them in with your own systems, hands and agreements. The Transfer Walsh system pages are generated from LaTeX notes (see below).
 
 ## Local development
 
@@ -22,8 +22,7 @@ src/
   content/
     notes/         Notes & Articles     (session recaps, interesting hands, reflections, technique articles)
     bidding/       Bidding Systems      (one folder per system)
-      system-a/      System A: index.md (overview) + opening-bids, responses-and-rebids,
-                     competitive-bidding, conventions, slam-bidding
+      transfer-walsh/  Transfer Walsh with Viking Style Majors (generated from LaTeX, see below)
       system-b/      System B: index.md (overview) + opening-bids, conventions
     competition/   Agreement in Competition (guidelines and agreements for competitive situations, by category)
   content.config.ts   Collection schemas (frontmatter fields)
@@ -69,19 +68,61 @@ Each Markdown file starts with a **frontmatter** block between `---` lines, foll
 
 Old `/thoughts/` and `/articles/` URLs (and their subpages) redirect to `/notes/` through `public/_redirects`.
 
+## Syncing Transfer Walsh from the LaTeX notes
+
+The **Transfer Walsh with Viking Style Majors** pages are generated from the LaTeX system notes in `~/code/me/bridge/sysnotes/`. Those `.tex` files are the single source of truth: edit them there, then re-run the sync. Do not hand-edit the generated Markdown in `src/content/bidding/transfer-walsh/`, because the next sync overwrites it.
+
+```bash
+# 1. Convert the .tex files and copy the PDF
+npm run sync-tex
+
+# 2. (optional) Recompile the PDF first with pdflatex, then sync
+npm run sync-tex -- --compile
+
+# 3. Publish
+git add -A && git commit -m "Sync Transfer Walsh notes" && git push
+```
+
+What `npm run sync-tex` does:
+
+- Reads `xw_swedish.tex` and follows its `\include{...}` list.
+- Converts each included file to Markdown in `src/content/bidding/transfer-walsh/`:
+
+  | LaTeX source | Markdown page | URL |
+  | --- | --- | --- |
+  | `xw_swedish_summary.tex` | `index.md` | `/bidding/transfer-walsh/` |
+  | `xw_minor.tex` | `minor-openings.md` | `/bidding/transfer-walsh/minor-openings/` |
+  | `major_swedish.tex` | `major-openings.md` | `/bidding/transfer-walsh/major-openings/` |
+  | `notrump_swedish.tex` | `notrump.md` | `/bidding/transfer-walsh/notrump/` |
+  | `other_swedish.tex` | `other-openings.md` | `/bidding/transfer-walsh/other-openings/` |
+  | `xw_defense.tex` | `defense.md` | `/bidding/transfer-walsh/defense/` |
+
+- Copies `xws.pdf` (or `xw_swedish.pdf` if `xws.pdf` is missing) to `public/pdfs/transfer-walsh.pdf`. The system page links to it with a **Download PDF** button, controlled by `pdf: "/pdfs/transfer-walsh.pdf"` in `index.md`.
+- Suit macros (`\clb`, `\dmd`, `\hrt`, `\spd`), `\nt`, superscripts, arrows, tables, lists, bold/italic and comments are converted automatically. The script warns about any LaTeX command it does not recognize and exits with an error if raw LaTeX is left in the output.
+
+The default source folder is `../bridge/sysnotes`, next to this project. To use another folder:
+
+```bash
+npm run sync-tex -- --source /path/to/sysnotes
+```
+
+`--compile` runs `pdflatex` twice on `xw_swedish.tex` and copies `xw_swedish.pdf` to `xws.pdf` before syncing. If `pdflatex` is not installed, it is skipped and the existing PDF is used.
+
+Old `/bidding/system-a/` URLs redirect to `/bidding/transfer-walsh/` through `public/_redirects`.
+
 ## Managing multiple bidding systems
 
 Each bidding system is a folder under `src/content/bidding/`. The folder name becomes the URL: `src/content/bidding/two-over-one/` is served at `/bidding/two-over-one/`.
 
 ```
 src/content/bidding/
-  system-a/
-    index.md                 overview of the system (name, summary, partners)
-    opening-bids.md
-    responses-and-rebids.md
-    competitive-bidding.md
-    conventions.md
-    slam-bidding.md
+  transfer-walsh/
+    index.md                 overview of the system (name, summary, pdf)
+    minor-openings.md
+    major-openings.md
+    notrump.md
+    other-openings.md
+    defense.md
   system-b/
     index.md
     opening-bids.md
@@ -95,12 +136,12 @@ src/content/bidding/
 **To add a new bidding system**, copy an existing system folder and rename the copy:
 
 ```bash
-cp -R src/content/bidding/system-a src/content/bidding/my-new-system
+cp -R src/content/bidding/system-b src/content/bidding/my-new-system
 ```
 
 Then edit `index.md` in the new folder (change `title`, `summary`, `partners` and `order`) and fill in or delete section files. Use lowercase folder names with hyphens and no spaces.
 
-**To add a section** to a system, create a new Markdown file in that system's folder, e.g. `src/content/bidding/system-a/notrump-structure.md`. It appears automatically; set `order` to control where it sits in the list.
+**To add a section** to a system, create a new Markdown file in that system's folder, e.g. `src/content/bidding/system-b/notrump-structure.md`. It appears automatically; set `order` to control where it sits in the list.
 
 **To hide a whole system**, set `draft: true` in its `index.md`. To hide one section, set `draft: true` in that section's file.
 

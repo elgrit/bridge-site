@@ -116,6 +116,19 @@ main { padding: 2.5rem 0 4rem; min-height: 60vh; }
 .prose table.auction th, .prose table.auction td { text-align: center; white-space: nowrap; font-weight: 500; }
 .prose table.auction td .suit { font-weight: 600; }
 
+/* System-notes tables (LaTeX tabular imports): blank header, left-aligned bid columns */
+.prose table.system-table { display: table; width: auto; max-width: 100%; }
+.prose table.system-table td { text-align: left; vertical-align: top; padding: .4rem .9rem; }
+.prose table.system-table td:not(:last-child) { white-space: nowrap; font-family: var(--sans); font-weight: 500; padding-right: 1.1rem; }
+.prose table.system-table td:last-child { min-width: 16rem; }
+.prose table.system-table tbody tr:hover td { background: #f8f3ea; }
+
+/* Download PDF button */
+.pdf-download { margin: 0 0 1.25rem; }
+.button { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--sans); font-weight: 600; font-size: .95rem; padding: .45rem .95rem; border-radius: 8px; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; background: var(--surface); }
+.button:hover { background: var(--accent); color: #fff; }
+.button::before { content: "↓"; font-weight: 700; }
+
 /* Task-style checkboxes in agreement checklists */
 .prose input[type="checkbox"] { accent-color: var(--accent); margin-right: .35rem; }
 .prose li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.2rem; }

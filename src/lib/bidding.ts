@@ -14,6 +14,7 @@ export interface BiddingSystem {
   name: string;
   summary?: string;
   partners?: string;
+  pdf?: string;
   order: number;
   /** The system's index.md, if present and not a draft. */
   overview?: BiddingEntry;
@@ -81,6 +82,7 @@ export async function getBiddingSystems(): Promise<BiddingSystem[]> {
       name: g.index?.data.title ?? titleFromSlug(slug),
       summary: g.index?.data.summary ?? g.index?.data.description,
       partners: partnersText(g.index?.data.partners),
+      pdf: g.index?.data.pdf,
       order: g.index?.data.order ?? 99,
       overview: g.index,
       sections,

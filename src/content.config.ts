@@ -31,6 +31,7 @@ const bidding = defineCollection({
     // Fields below are used by a system's index.md:
     summary: z.string().optional(), // short summary shown on the Bidding Systems index
     partners: z.union([z.string(), z.array(z.string())]).optional(), // partner(s) this system is played with
+    pdf: z.string().optional(), // optional PDF download shown on the system page, e.g. "/pdfs/transfer-walsh.pdf"
   }),
 });
 
