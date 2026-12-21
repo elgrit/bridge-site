@@ -8,7 +8,7 @@ tags: [template, hand-analysis]
 draft: false
 ---
 
-> **Template.** Copy this file, then edit the hand diagram, the auction, and the notes below. The diagram is a small block of HTML; just replace the cards after each suit symbol. Use `—` for a void.
+> **Template.** Copy this file, then edit the hand diagram, the auction, and the notes below. For a full deal with board number, vulnerability, auction and a reveal button, you can use a `bridge-deal` block instead (see `sample-deal-opening-lead.md` and the README). The diagram is a small block of HTML; just replace the cards after each suit symbol. Use `—` for a void.
 
 ## The deal
 

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
+import remarkBridgeDeal from './src/plugins/remark-bridge-deal.mjs';
 
 /**
  * Wrap every suit symbol (♠ ♥ ♦ ♣) in Markdown content with a <span>,
@@ -74,6 +75,7 @@ export default defineConfig({
   output: 'static',
   markdown: {
     processor: unified({
+      remarkPlugins: [remarkBridgeDeal],
       rehypePlugins: [rehypeSuitSymbols, rehypeAuctionTables],
       shikiConfig: { theme: 'github-light' },
     }),

@@ -46,5 +46,17 @@ const path = Astro.url.pathname;
         <span class="footer-suits" aria-hidden="true"><span class="suit-spade">♠</span> <span class="suit-heart">♥</span> <span class="suit-diamond">♦</span> <span class="suit-club">♣</span></span>
       </div>
     </footer>
-  </body>
+  <script>
+    // "Reveal all hands" toggle for bridge-deal diagrams with hidden hands.
+    document.addEventListener('click', (event) => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('.bd-reveal');
+      if (!btn) return;
+      const fig = btn.closest('.bridge-deal');
+      if (!fig) return;
+      const revealed = fig.classList.toggle('is-revealed');
+      btn.setAttribute('aria-pressed', String(revealed));
+      btn.textContent = revealed ? btn.dataset.hide ?? 'Hide hands again' : btn.dataset.show ?? 'Reveal all hands';
+    });
+  </script>
+</body>
 </html>

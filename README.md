@@ -122,6 +122,58 @@ File names should be lowercase with hyphens (no spaces).
   | Pass | 4♥ | Pass | Pass |
   ```
 
+### Full deal diagrams (`bridge-deal`)
+
+To show a whole deal (four hands, board, dealer, vulnerability, auction, contract and lead), add a fenced code block labelled `bridge-deal`. Each line is `field: value`; lines starting with `#` are comments.
+
+````markdown
+```bridge-deal
+board: 7
+dealer: South
+vul: NS
+scoring: Matchpoints
+contract: 4♠
+declarer: South
+lead: ♥K
+
+north: S: KQJ4  H: 852  D: A73   C: QJ6
+east:  S: 7     H: KQJ  D: KQJ9  C: 98742
+south: S: A986532  H: A  D: 65  C: AK5
+west:  S: 10    H: 1097643  D: 10842  C: 103
+
+auction:
+  1♠ 2♥ 3♠ Pass
+  4♠ Pass Pass Pass
+```
+````
+
+| Field | Meaning |
+| --- | --- |
+| `board` | Board number shown in the centre compass. |
+| `dealer` | `North`, `East`, `South`, `West` (or `N`/`E`/`S`/`W`). The dealer's side of the compass is outlined in gold, and the auction starts in the dealer's column. |
+| `vul` | `None`, `NS`, `EW` or `Both`. Vulnerable sides get red bars on the compass; others are white. |
+| `scoring` | Optional, e.g. `Matchpoints` or `IMPs`. |
+| `contract`, `declarer`, `lead`, `result` | Optional summary bar above the diagram, e.g. `contract: 4♠`, `declarer: South`, `lead: ♥K`, `result: +1`. |
+| `north`, `east`, `south`, `west` | The four hands (see formats below). |
+| `hide` | Comma-separated hands to cover, e.g. `hide: north, east`. A **Reveal all hands** button appears under the diagram. |
+| `hcp` | `hcp: off` hides the automatic high-card point count under each hand. |
+| `title` | Optional caption above the diagram. |
+| `auction` | Optional. List the calls in bidding order starting with the dealer, on one line or several. Separate calls with spaces, or use `|` between rounds. |
+
+**Hand formats** (all equivalent):
+
+- Suit letters: `S: KQJ4  H: 852  D: A73  C: QJ6`
+- Suit symbols: `♠ KQJ4  ♥ 852  ♦ A73  ♣ QJ6`
+- Dot-separated, spades first: `KQJ4.852.A73.QJ6`
+
+Use `10` or `T` for the ten, and `-` or `—` for a void. HCP (A=4, K=3, Q=2, J=1) is calculated automatically.
+
+**Auction calls:** `1♠`–`7NT` (suit symbols, or letters `1S`, `1H`, `1D`, `1C`, `1NT`), `Pass` (or `P`), `X`/`Dbl`, `XX`/`Rdbl`. Add `*` after a call to mark it as alerted, and optionally a note: `2♦*transfer`. Notes are listed under the auction.
+
+**Checks:** the diagram warns (in a red box on the page) if a hand doesn't have 13 cards, a card appears twice, or a field isn't recognised.
+
+A working example is in `src/content/notes/sample-deal-opening-lead.md`.
+
 - **Hand diagrams:** copy the `<div class="hand-diagram">…</div>` block from `src/content/notes/interesting-hand-template.md` and replace the cards. Use `—` for a void. On phones the four hands stack into a 2×2 grid.
 - **Checklists:** `- [ ] item` renders as a checkbox; use `- [x]` for checked.
 - Standard Markdown also works: headings, **bold**, *italics*, lists, links, images, blockquotes (`> note`) and code.
