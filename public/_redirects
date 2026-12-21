@@ -1,2 +1,6 @@
 /agreements/*  /competition/:splat  301
 /agreements  /competition/  301
+/thoughts/*  /notes/  301
+/thoughts  /notes/  301
+/articles/*  /notes/  301
+/articles  /notes/  301

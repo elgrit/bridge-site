@@ -9,12 +9,16 @@ const base = {
   draft: z.boolean().default(false),
 };
 
-const thoughts = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/thoughts' }),
+export const NOTE_KINDS = ['Activity & Thoughts', 'Technique'] as const;
+
+const notes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/notes' }),
   schema: z.object({
     ...base,
-    date: z.coerce.date(),
-    category: z.string().default('Thoughts'), // e.g. Session Recap, Interesting Hand, Thoughts
+    kind: z.enum(NOTE_KINDS).default('Activity & Thoughts'), // which filter tab the entry appears under on /notes/
+    category: z.string().optional(), // optional finer label, e.g. Session Recap, Interesting Hand
+    topic: z.string().optional(), // optional finer label, e.g. Declarer Play, Defense & Carding
+    date: z.coerce.date().optional(), // used for newest-first ordering; undated entries come last
     tags: z.array(z.string()).default([]),
   }),
 });
@@ -30,16 +34,6 @@ const bidding = defineCollection({
   }),
 });
 
-const articles = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/articles' }),
-  schema: z.object({
-    ...base,
-    topic: z.string().default('General'), // e.g. Declarer Play, Defense & Carding, Table Judgment
-    date: z.coerce.date().optional(),
-    order: z.number().default(99),
-  }),
-});
-
 const competition = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/competition' }),
   schema: z.object({
@@ -50,4 +44,4 @@ const competition = defineCollection({
   }),
 });
 
-export const collections = { thoughts, bidding, articles, competition };
+export const collections = { notes, bidding, competition };

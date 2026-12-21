@@ -1,8 +1,9 @@
 ---
 title: "Template: Declarer Play"
 description: "A starter article on planning the play: counting, tricks and techniques for declarer."
+kind: "Technique"
 topic: "Declarer Play"
-order: 1
+date: 2026-12-17
 draft: false
 ---
 

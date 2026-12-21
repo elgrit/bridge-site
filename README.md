@@ -1,6 +1,6 @@
 # Ethan's Bridge — personal bridge website
 
-A clean, Markdown-driven website about bridge (the card game): activity and thoughts, bidding systems, technique articles, and agreements in competition. Built with [Astro](https://astro.build), it outputs plain static files and is ready to host for free on **Cloudflare Pages**.
+A clean, Markdown-driven website about bridge (the card game): notes and articles, bidding systems, and agreements in competition. Built with [Astro](https://astro.build), it outputs plain static files and is ready to host for free on **Cloudflare Pages**.
 
 All content lives in easy-to-edit Markdown files under `src/content/`. The pages that ship with the site are **generic templates**: fill them in with your own systems, hands and agreements.
 
@@ -20,12 +20,11 @@ npm run preview  # preview the built site locally
 ```
 src/
   content/
-    thoughts/      Activity & Thoughts  (session recaps, interesting hands, reflections)
+    notes/         Notes & Articles     (session recaps, interesting hands, reflections, technique articles)
     bidding/       Bidding Systems      (one folder per system)
       system-a/      System A: index.md (overview) + opening-bids, responses-and-rebids,
                      competitive-bidding, conventions, slam-bidding
       system-b/      System B: index.md (overview) + opening-bids, conventions
-    articles/      Technique Articles   (declarer play, defense & carding, table judgment)
     competition/   Agreement in Competition (guidelines and agreements for competitive situations, by category)
   content.config.ts   Collection schemas (frontmatter fields)
   pages/              Routes; one index + one detail page per section
@@ -41,19 +40,34 @@ Each Markdown file starts with a **frontmatter** block between `---` lines, foll
 
 | Folder | URL | Frontmatter fields |
 | --- | --- | --- |
-| `src/content/thoughts/` | `/thoughts/<file-name>/` | `title`, `description`, `date` (YYYY-MM-DD), `category`, `tags` (list), `draft` |
+| `src/content/notes/` | `/notes/<file-name>/` | `title`, `description`, `kind` (`"Activity & Thoughts"` or `"Technique"`), `category` or `topic` (optional finer label), `date` (YYYY-MM-DD), `tags` (list), `draft` |
 | `src/content/bidding/<system>/index.md` | `/bidding/<system>/` | `title` (system name), `summary`, `partners` (text or list), `order` (order on the Bidding Systems page), `draft` |
 | `src/content/bidding/<system>/<section>.md` | `/bidding/<system>/<section>/` | `title`, `description`, `order` (order within the system), `draft` |
-| `src/content/articles/` | `/articles/<file-name>/` | `title`, `description`, `topic` (groups articles on the index), `date`, `order`, `draft` |
 | `src/content/competition/` | `/competition/<file-name>/` | `title`, `description`, `category` (groups guides on `/competition/`), `order` (order of categories, guides and prev/next), `updated` (YYYY-MM-DD, optional), `draft` |
 
 **To add a post or page:**
 
-1. Copy an existing template in the right folder, e.g. `src/content/thoughts/session-recap-template.md` → `src/content/thoughts/2027-01-club-game.md`.
+1. Copy an existing template in the right folder, e.g. `src/content/notes/session-recap-template.md` → `src/content/notes/2027-01-club-game.md`.
 2. Edit the frontmatter (title, date, etc.) and write the content.
 3. Save. In `npm run dev` the page updates immediately. The file name becomes the URL slug.
 
 **To hide a page** without deleting it, set `draft: true` in its frontmatter. **To remove a template**, delete its file.
+
+## Notes & Articles
+
+`src/content/notes/` combines the former *Activity & Thoughts* and *Technique Articles* into one section.
+
+- **`/notes/`** lists every entry newest first (by `date`; undated entries come last) with filter buttons at the top: **All**, **Activity & Thoughts** and **Technique**. The filter is remembered in the URL, e.g. `/notes/#technique`.
+- **`/notes/<file-name>/`** shows one entry, with a `Notes & Articles / <Title>` breadcrumb.
+
+| File | `kind` |
+| --- | --- |
+| `welcome.md`, `session-recap-template.md`, `interesting-hand-template.md` | `"Activity & Thoughts"` |
+| `declarer-play-template.md`, `defense-and-carding-template.md`, `table-judgment-template.md` | `"Technique"` |
+
+**To add a note or article**, copy the template closest to what you're writing, rename it, and set `kind` to `"Activity & Thoughts"` or `"Technique"` so it shows under the right filter. Add a `date` so it sorts correctly, and optionally a finer label with `category` (e.g. `Session Recap`) or `topic` (e.g. `Declarer Play`). If `kind` is omitted it defaults to `"Activity & Thoughts"`.
+
+Old `/thoughts/` and `/articles/` URLs (and their subpages) redirect to `/notes/` through `public/_redirects`.
 
 ## Managing multiple bidding systems
 
@@ -108,7 +122,7 @@ File names should be lowercase with hyphens (no spaces).
   | Pass | 4♥ | Pass | Pass |
   ```
 
-- **Hand diagrams:** copy the `<div class="hand-diagram">…</div>` block from `src/content/thoughts/interesting-hand-template.md` and replace the cards. Use `—` for a void. On phones the four hands stack into a 2×2 grid.
+- **Hand diagrams:** copy the `<div class="hand-diagram">…</div>` block from `src/content/notes/interesting-hand-template.md` and replace the cards. Use `—` for a void. On phones the four hands stack into a 2×2 grid.
 - **Checklists:** `- [ ] item` renders as a checkbox; use `- [x]` for checked.
 - Standard Markdown also works: headings, **bold**, *italics*, lists, links, images, blockquotes (`> note`) and code.
 

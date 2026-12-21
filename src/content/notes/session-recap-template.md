@@ -2,6 +2,7 @@
 title: "Template: Session Recap"
 description: "A starter layout for writing up a club game, tournament session, or online match. Duplicate this file and fill it in."
 date: 2026-12-20
+kind: "Activity & Thoughts"
 category: Session Recap
 tags: [template]
 draft: false

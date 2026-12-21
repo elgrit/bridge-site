@@ -1,26 +1,20 @@
 export const SITE = {
   title: "Ethan's Bridge",
-  tagline: 'Activity, thoughts, bidding systems, technique and agreements in competition.',
+  tagline: 'Notes and articles, bidding systems, and agreements in competition.',
 };
 
 export const SECTIONS = [
   {
-    key: 'thoughts',
-    href: '/thoughts/',
-    label: 'Activity & Thoughts',
-    blurb: 'Session and tournament recaps, interesting hands, and reflections from the table.',
+    key: 'notes',
+    href: '/notes/',
+    label: 'Notes & Articles',
+    blurb: 'Session and tournament recaps, interesting hands and reflections, together with articles on technique.',
   },
   {
     key: 'bidding',
     href: '/bidding/',
     label: 'Bidding Systems',
     blurb: 'One subpage per system: opening bids, responses and rebids, competitive bidding, conventions and slam bidding.',
-  },
-  {
-    key: 'articles',
-    href: '/articles/',
-    label: 'Technique Articles',
-    blurb: 'Declarer play, defense and carding, and table judgment.',
   },
   {
     key: 'competition',

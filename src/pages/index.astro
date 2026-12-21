@@ -4,20 +4,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import EntryList from '../components/EntryList.astro';
 import { SITE, SECTIONS } from '../lib/sections';
 import { getBiddingSystems } from '../lib/bidding';
+import { getNotes, noteLabel } from '../lib/notes';
 
 const live = <T extends { data: { draft: boolean } }>(xs: T[]) => xs.filter((x) => !x.data.draft);
-const thoughts = live(await getCollection('thoughts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const notes = await getNotes();
 const bidding = await getBiddingSystems();
-const articles = live(await getCollection('articles'));
 const competition = live(await getCollection('competition'));
 const counts: Record<string, number> = {
-  thoughts: thoughts.length,
+  notes: notes.length,
   bidding: bidding.length,
-  articles: articles.length,
   competition: competition.length,
 };
-const suits = ['♠', '♥', '♦', '♣'];
-const suitClass = ['suit-spade', 'suit-heart', 'suit-diamond', 'suit-club'];
+function countLabel(key: string, n: number): string {
+  if (key === 'bidding') return `${n} ${n === 1 ? 'system' : 'systems'}`;
+  if (key === 'competition') return `${n} ${n === 1 ? 'guide' : 'guides'}`;
+  return `${n} ${n === 1 ? 'entry' : 'entries'}`;
+}
+const suits = ['♠', '♥', '♦'];
+const suitClass = ['suit-spade', 'suit-heart', 'suit-diamond'];
 ---
 <BaseLayout>
   <section class="hero">
@@ -26,27 +30,28 @@ const suitClass = ['suit-spade', 'suit-heart', 'suit-diamond', 'suit-club'];
     <p>{SITE.tagline}</p>
   </section>
 
-  <section class="cards" aria-label="Sections">
+  <section class="cards cards-three" aria-label="Sections">
     {SECTIONS.map((s, i) => (
       <a class="card" href={s.href}>
         <span class:list={['card-suit', suitClass[i]]} aria-hidden="true">{suits[i]}</span>
         <h2>{s.label}</h2>
         <p>{s.blurb}</p>
-        <span class="count">{counts[s.key]} {s.key === 'bidding' ? (counts[s.key] === 1 ? 'system' : 'systems') : s.key === 'competition' ? (counts[s.key] === 1 ? 'guide' : 'guides') : counts[s.key] === 1 ? 'page' : 'pages'}</span>
+        <span class="count">{countLabel(s.key, counts[s.key])}</span>
       </a>
     ))}
   </section>
 
   <section>
-    <h2 class="group-title">Recent activity &amp; thoughts</h2>
+    <h2 class="group-title">Recent Notes &amp; Articles</h2>
     <EntryList
-      items={thoughts.slice(0, 5).map((t) => ({
-        href: `/thoughts/${t.id}/`,
-        title: t.data.title,
-        description: t.data.description,
-        date: t.data.date,
-        meta: [t.data.category],
+      items={notes.slice(0, 5).map((n) => ({
+        href: `/notes/${n.id}/`,
+        title: n.data.title,
+        description: n.data.description,
+        date: n.data.date,
+        meta: [n.data.kind, noteLabel(n) !== n.data.kind ? noteLabel(n) : undefined],
       }))}
     />
+    {notes.length > 5 && <a class="back" href="/notes/">All notes &amp; articles →</a>}
   </section>
 </BaseLayout>

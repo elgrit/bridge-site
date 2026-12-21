@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../lib/sections';
+import { getNotes, NOTE_KINDS, kindKey, noteLabel } from '../../lib/notes';
+
+const notes = await getNotes();
+const tabs = [
+  { key: 'all', label: 'All', count: notes.length },
+  ...NOTE_KINDS.map((k) => ({ key: kindKey(k), label: k, count: notes.filter((n) => n.data.kind === k).length })),
+];
+const blurb =
+  'Session and tournament recaps, interesting hands and reflections, together with articles on technique. Browse everything, or filter by type.';
+---
+<BaseLayout title="Notes & Articles" description={blurb} section="notes">
+  <div class="section-head">
+    <p class="eyebrow">Section</p>
+    <h1>Notes &amp; Articles</h1>
+    <p>{blurb}</p>
+  </div>
+
+  <div class="filter-tabs" role="group" aria-label="Filter by type">
+    {tabs.map((t) => (
+      <button type="button" class="filter-tab" data-filter={t.key} aria-pressed={t.key === 'all' ? 'true' : 'false'}>
+        {t.label} <span class="filter-count">{t.count}</span>
+      </button>
+    ))}
+  </div>
+
+  {notes.length === 0 ? (
+    <p class="empty">Nothing here yet.</p>
+  ) : (
+    <ul class="list" id="notes-list">
+      {notes.map((n) => {
+        const label = noteLabel(n);
+        const meta = [n.data.date ? formatDate(n.data.date) : undefined, n.data.kind, label && label !== n.data.kind ? label : undefined].filter(Boolean);
+        return (
+          <li data-kind={kindKey(n.data.kind)}>
+            <a href={`/notes/${n.id}/`}>
+              <span class="item-title">{n.data.title}</span>
+              {meta.length > 0 && <div class="item-meta">{meta.join(' · ')}</div>}
+              {n.data.description && <p class="item-desc">{n.data.description}</p>}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+  <p class="empty" id="notes-empty" hidden>No entries of this type yet.</p>
+</BaseLayout>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-tab'));
+  const items = Array.from(document.querySelectorAll<HTMLLIElement>('#notes-list > li'));
+  const empty = document.getElementById('notes-empty');
+  const valid = new Set(tabs.map((t) => t.dataset.filter));
+
+  function apply(filter: string, updateHash: boolean) {
+    if (!valid.has(filter)) filter = 'all';
+    let shown = 0;
+    for (const li of items) {
+      const show = filter === 'all' || li.dataset.kind === filter;
+      li.hidden = !show;
+      if (show) shown++;
+    }
+    for (const t of tabs) t.setAttribute('aria-pressed', t.dataset.filter === filter ? 'true' : 'false');
+    if (empty) empty.hidden = shown !== 0;
+    if (updateHash) {
+      const url = filter === 'all' ? location.pathname : `${location.pathname}#${filter}`;
+      history.replaceState(null, '', url);
+    }
+  }
+
+  for (const t of tabs) t.addEventListener('click', () => apply(t.dataset.filter ?? 'all', true));
+  window.addEventListener('hashchange', () => apply(location.hash.slice(1) || 'all', false));
+  apply(location.hash.slice(1) || 'all', false);
+</script>

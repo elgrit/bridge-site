@@ -2,6 +2,7 @@
 title: "Template: Interesting Hand"
 description: "A starter layout for analyzing one hand, with a four-hand diagram and an auction table."
 date: 2026-12-19
+kind: "Activity & Thoughts"
 category: Interesting Hand
 tags: [template, hand-analysis]
 draft: false

@@ -1,8 +1,9 @@
 ---
 title: "Template: Table Judgment"
 description: "A starter article on decisions at the table: competing, sacrificing, and reading the auction."
+kind: "Technique"
 topic: "Table Judgment"
-order: 3
+date: 2026-12-15
 draft: false
 ---
 

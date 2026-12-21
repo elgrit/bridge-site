@@ -1,8 +1,9 @@
 ---
 title: "Template: Defense & Carding"
 description: "A starter article on opening leads, signals and defensive technique."
+kind: "Technique"
 topic: "Defense & Carding"
-order: 2
+date: 2026-12-16
 draft: false
 ---
 
