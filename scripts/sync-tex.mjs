@@ -39,7 +39,7 @@ const SYSTEMS = [
   {
     slug: 'transfer-walsh',
     main: 'xw_swedish.tex',
-    title: 'Transfer Walsh with Viking Style Majors',
+    title: 'Transfer Walsh with Scandinavian Majors',
     summary: 'Strong notrumps and 2-over-1 game force, with transfer responses over the 1\u2663 opening. Overview of opening bids, keycard asking, doubles and cuebids.',
     order: 1,
     indexFrom: 'include',

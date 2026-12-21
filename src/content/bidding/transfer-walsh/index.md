@@ -1,5 +1,5 @@
 ---
-title: "Transfer Walsh with Viking Style Majors"
+title: "Transfer Walsh with Scandinavian Majors"
 summary: "Strong notrumps and 2-over-1 game force, with transfer responses over the 1♣ opening. Overview of opening bids, keycard asking, doubles and cuebids."
 order: 1
 pdf: "/pdfs/transfer-walsh.pdf"

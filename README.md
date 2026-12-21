@@ -22,7 +22,7 @@ src/
   content/
     notes/         Notes & Articles     (session recaps, interesting hands, reflections, technique articles)
     bidding/       Bidding Systems      (one folder per system)
-      transfer-walsh/  Transfer Walsh with Viking Style Majors (generated from LaTeX, see below)
+      transfer-walsh/  Transfer Walsh with Scandinavian Majors (generated from LaTeX, see below)
       precision/       Precision (generated from LaTeX, see below)
     competition/   Agreement in Competition (guidelines and agreements for competitive situations, by category)
   content.config.ts   Collection schemas (frontmatter fields)
@@ -85,7 +85,7 @@ git add -A && git commit -m "Sync bidding system notes" && git push
 
 `npm run sync-tex` syncs every system below in one go.
 
-### Transfer Walsh with Viking Style Majors
+### Transfer Walsh with Scandinavian Majors
 
 - Reads `xw_swedish.tex` and follows its `\include{...}` list.
 - Converts each included file to Markdown in `src/content/bidding/transfer-walsh/`:
