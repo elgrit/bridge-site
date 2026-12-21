@@ -618,20 +618,20 @@ function syncSystem(sys, pdflatexAvailable) {
   const pdfOut = path.join(ROOT, 'public/pdfs', sys.slug + '.pdf');
   const pdfUrl = '/pdfs/' + sys.slug + '.pdf';
 
-  // pages: overview + one per include
+  // pages: overview + one per include, ordered strictly by \include order in the main .tex
   const pages = [];
-  let orderFallback = 10;
+  let sectionOrder = 1;
   if (sys.indexFrom === 'main') {
     pages.push({ name: sys.main.replace(/\.tex$/, ''), tex: mainBodyWithoutIncludes(mainRaw), out: 'index.md', order: sys.order, isIndex: true });
   }
   for (const name of includes) {
     const texPath = path.join(source, name + '.tex');
     if (!fs.existsSync(texPath)) { warn('missing include: ' + texPath); continue; }
-    const map = sys.files[name] ?? { out: name.replace(/_/g, '-') + '.md', order: orderFallback++ };
+    const map = sys.files[name] ?? { out: name.replace(/_/g, '-') + '.md' };
     if (sys.indexFrom !== 'main' && map.out === 'index.md') {
       pages.push({ name, tex: fs.readFileSync(texPath, 'utf8'), out: 'index.md', order: sys.order, isIndex: true });
     } else {
-      pages.push({ name, tex: fs.readFileSync(texPath, 'utf8'), out: map.out, order: map.order, title: map.title, isIndex: false });
+      pages.push({ name, tex: fs.readFileSync(texPath, 'utf8'), out: map.out, order: sectionOrder++, title: map.title, isIndex: false });
     }
   }
   for (const pg of pages) {

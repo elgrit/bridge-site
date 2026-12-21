@@ -18,7 +18,7 @@ draft: false
 |  | 3♣ | GF 8-10 HCP 5+ ♣- 5+ ♦ ⇒ 3♦ ask short, 3M Nat. |
 |  | 3♦ 3♥ | to ♥ ♠. 6-9 HCP GF (7-8 losers) independent 6+ card suit |
 |  | 3♠ | 7+ semi-solid+ (1 loser facing void) in ♣ or ♦, NO outside Ace |
-|  | 3<strong>N</strong> 4♣ | 11+ HCP 4450 4405 ⇒ 4♦ puppet 4♥ (followup as in section [Other Opens](/bidding/precision/other-opens/#ref-sec-2c)) |
+|  | 3<strong>N</strong> 4♣ | 11+ HCP 4450 4405 ⇒ 4♦ puppet 4♥ (followup as in section [Two Clubs](/bidding/precision/other-opens/#ref-sec-2c)) |
 
 <em class="caption">First responses to strong 1♣</em>
 
