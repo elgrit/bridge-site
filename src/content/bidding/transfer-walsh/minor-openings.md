@@ -10,9 +10,7 @@ draft: false
 
 ### 1♣: BAL/♣
 
-3m⁺ weak.
-
-<em>2♥ ♠5 ♥4⁺ weak. 2♠ LR</em>, 2♣ GF. 2♦ GF (16P⁺ if M4). 1N 8-10P. 2N 11-12P. 1♠ 5-9P NT or ♣, or 12P⁻ ♦ or ♣+ ♦. 1♦♥4⁺ 1♥♠4⁺<br><strong>1♦: 4⁺ ♦</strong> 1<strong>L</strong> Nat, 3♦ weak, 3♣ Inv, 2m GF. 1N 5-10P. Others same as 1♣
+3m⁺ weak. <em>2♥ ♠5 ♥4⁺ weak. 2♠ LR</em>, 2♣ GF. 2♦ GF (16P⁺ if M4). 1N 8-10P. 2N 11-12P. 1♠ 5-9P NT or ♣, or 12P⁻ ♦ or ♣+ ♦. 1♦♥4⁺ 1♥♠4⁺<br><strong>1♦: 4⁺ ♦</strong> 1<strong>L</strong> Nat, 3♦ weak, 3♣ Inv, 2m GF. 1N 5-10P. Others same as 1♣
 
 |   |   |   |
 | --- | --- | --- |

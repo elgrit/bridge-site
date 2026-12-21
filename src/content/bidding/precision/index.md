@@ -2,6 +2,7 @@
 title: "Precision"
 summary: "Precision system notes: strong 1♣, 1♦, major, notrump and weak openings, slam methods and defensive bidding."
 order: 2
+pdf: "/pdfs/precision.pdf"
 draft: false
 ---
 

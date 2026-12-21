@@ -10,7 +10,7 @@ draft: false
 
 1<strong>N</strong> Semi-forcing (Pass with Bal 13P⁻). 2♣ Bal or ♣. Reverse Drury (ON over their 1♠). 2N LR⁺ with 4⁺M. J/S: 1♥- 2♠ weak, else invite. Splinters 8-12 HCP: 3M+1 singleton (1-step ask LMH steps), DJS void (1♥- 3N void ♠). 2M constructive raise 7-10P. 1N can be weak 4-7P M3 or LR 10-12P M3. <em>2M open is constructive M6, 10-13P 6-7 losers</em>.
 
-### Jacoby 2N LR⁺ M4⁺
+### Stenberg 2N LR⁺ M4⁺
 
 If intervened: double penalty, NT A/K in their suit. All other bids promise short in their suit, pass is the only way we can stop at 3M.
 
