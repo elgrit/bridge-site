@@ -26,7 +26,7 @@ draft: false
 |  |  | After 3m, with M-fit (4-4 Ms) opener rebid 4M or cue at 4-level. |
 | 1N | 2<strong>R</strong> | transfer M 5⁺ |
 | 2M | ⇒ | 2N/3N/4N natural NF. 3m natural GF |
-|  | 2♠ | ♥5 ♠4⁺ 1F, then rebid 3♥ is ♥5 ♠5 invitation |
+|  | 2♠ | ♥5 ♠4⁺ 1F, then rebid 3♥ is ♥5 ♠5 invitation, 3♠ ♥5 ♠5 GF |
 |  | 3oM | M slam try no shortness (3♠ maybe ♠ short, 3N ask cue to confirm) |
 |  | 4X | M slam try, new suit shortness. 4M mild try, looking for good fit max |
 | 1N | 2♠ | 1 or 2 suit minors, either weak or GF (rebid 3N with xx in both Majors) |
